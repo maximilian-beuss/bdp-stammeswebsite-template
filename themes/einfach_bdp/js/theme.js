@@ -73,7 +73,7 @@
 
 
   /* ----------------------------------------------------------
-     Hero-Bildwechsler
+     Bildwechsler — Hero und Fotostrecke
      ------------------------------------------------------------
      Grundlage ist eine echte Scroll-Spur mit CSS scroll-snap. Damit
      funktionieren Wischen auf dem Touchscreen und das Scrollrad ohne
@@ -106,10 +106,7 @@
      Alles, was der Benutzer sieht und hört, hängt an aktuell. stelle
      ist reine Mechanik.
      ---------------------------------------------------------- */
-  function hero() {
-    var hero = document.querySelector('[data-hero]');
-    if (!hero) { return; }
-
+  function heroWechsler(hero) {
     var spur = hero.querySelector('[data-hero-spur]');
     if (!spur) { return; }
 
@@ -119,7 +116,11 @@
     var anzahl = echte.length;
     var punkte = Array.prototype.slice.call(hero.querySelectorAll('[data-hero-punkt]'));
     var stand = hero.querySelector('[data-hero-stand]');
-    var takt = parseInt(hero.getAttribute('data-takt'), 10) || 7000;
+    /* data-takt="0" heißt „kein Autoplay". Das || 7000 würde genau
+       diesen Wert gerade zerlegt haben: 0 ist falsisch und würde zu
+       7000. Erst prüfen, ob überhaupt eine Zahl drinsteht. */
+    var taktRoh = parseInt(hero.getAttribute('data-takt'), 10);
+    var takt = isNaN(taktRoh) ? 7000 : Math.max(0, taktRoh);
 
     var aktuell = 0;      // echte Folie
     var stelle = 1;       // Position in der Spur
@@ -520,7 +521,7 @@
 
     function neuStarten() { stoppen(); planen(); }
     function planen() {
-      if (wenigerBewegung.matches || document.hidden || zeigerDrauf || fokusDrin) { return; }
+      if (takt <= 0 || wenigerBewegung.matches || document.hidden || zeigerDrauf || fokusDrin) { return; }
       uhr = window.setInterval(function () { zeigen(stelle + 1, true); }, takt);
     }
     function stoppen() { if (uhr) { window.clearInterval(uhr); uhr = null; } }
@@ -551,6 +552,13 @@
     stillSetzen(1);
     zustandSetzen(0);
     planen();
+  }
+
+  /* Eine Seite kann mehrere Bildwechsler haben — zum Beispiel den
+     Hero und eine Fotostrecke im Inhalt. Jeder bekommt seine eigene
+     Mechanik; sie wissen nichts voneinander. */
+  function hero() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hero]'), heroWechsler);
   }
 
 

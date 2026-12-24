@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<schema version="0.3">
+    <table name="btBdPFotostrecke">
+        <field name="bID" type="I">
+            <KEY/>
+            <UNSIGNED/>
+        </field>
+        <!-- Liste der Bilder als JSON, siehe \EinfachBdP\Werkzeug::liste -->
+        <field name="bilder" type="X2"/>
+        <!-- Millisekunden zwischen zwei Bildern; 0 schaltet den Wechsel ab -->
+        <field name="takt" type="I" size="6">
+            <DEFAULT value="0"/>
+        </field>
+    </table>
+</schema>

@@ -17,8 +17,8 @@ Theme und Redaktionswerkzeuge für BdP-Stammeswebsites auf Basis von [Concrete C
   - Responsive Grid ohne externes Bootstrap-Bundle, WCAG 2.2 AA orientiert
   - Seiten-Templates: `startseite`, `default`, `full`, `artikel`, `galerie`, `gruppe`, `uebersicht`, `view`
   - Eigene Vorlage für den Concrete-Block **Seitenliste** (`page_list`)
-- **19 Redaktionsblöcke (`bdp_*`)** in `blocks/`
-  - Kopfzeile, Seitenkopf, Hero, Abschnitt, Bild, Video (inkl. Plyr), Kacheln, Eckdaten, Dateien, Glossar, Galerie, Kalender, Karte, Einwilligung, Konto (mit dynamischem GiroCode), Aufnahmeantrag, Kämmerei, Telefonnummern (Cloudflare Turnstile), Fußzeile
+- **20 Redaktionsblöcke (`bdp_*`)** in `blocks/`
+  - Kopfzeile, Seitenkopf, Hero, Fotostrecke, Abschnitt, Bild, Video (inkl. Plyr), Kacheln, Eckdaten, Dateien, Glossar, Galerie, Kalender, Karte, Einwilligung, Konto (mit dynamischem GiroCode), Aufnahmeantrag, Kämmerei, Telefonnummern (Cloudflare Turnstile), Fußzeile
 - **Dashboard-Seiten** unter `Dashboard → einfachBdP`
   - **Stamm:** Stammesname, Ort, Logo und Topbar-Links pflegen
   - **Termine:** Stammeskalender (inkl. Entwürfen), Feiertage & Schulferien (Bundesland konfigurierbar)
@@ -53,7 +53,7 @@ git clone https://github.com/maximilian-beuss/bdp-stammeswebsite-template.git pa
 
 **2. Paket im Dashboard installieren**
 
-Im Concrete-Dashboard unter **Concrete erweitern** das Paket **einfachBdP** installieren. Dabei werden automatisch das Theme, alle 19 Blöcke, die Datenbanktabellen und die Dashboard-Seiten angelegt.
+Im Concrete-Dashboard unter **Concrete erweitern** das Paket **einfachBdP** installieren. Dabei werden automatisch das Theme, alle 20 Blöcke, die Datenbanktabellen und die Dashboard-Seiten angelegt.
 
 **3. Theme aktivieren**
 
