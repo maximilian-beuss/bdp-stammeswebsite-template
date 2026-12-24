@@ -1,0 +1,14 @@
+# Betriebssystem & Editoren
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temporäre Dateien & Logs
+*.bak
+*.tmp
+*.orig
+*.log

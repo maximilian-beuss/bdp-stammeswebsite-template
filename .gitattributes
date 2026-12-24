@@ -1,0 +1,10 @@
+# ============================================================
+# .gitattributes — einfachBdP Concrete CMS 9 Paket
+# ============================================================
+# `* -text` schaltet jede automatische Zeilenumbruch-Umwandlung
+# ab, damit Dateien (insbesondere Binärdateien wie Schriften
+# und Grafiken) unter Windows und Linux byteweise identisch
+# bleiben.
+# ============================================================
+
+* -text
