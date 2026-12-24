@@ -76,13 +76,17 @@ Unter **Seiten & Themes → Themes** das Theme **einfachBdP** aktivieren.
 
 ---
 
-## Update
+## Update auf eine neue Version
 
-1. `$pkgVersion` in `controller.php` erhöhen, committen, Tag setzen und pushen: `git tag v2.0.2 && git push origin main v2.0.2`. Die GitHub Action baut daraus `einfach_bdp-<version>.zip` als Release.
-2. Zip aus dem Release laden und in `packages/` der Concrete-Installation entpacken (ergibt `packages/einfach_bdp/`).
-3. **Dashboard → Concrete erweitern → Add-Ons aktualisieren** → bei einfachBdP auf **Update abschließen** klicken. Alternativ per Konsole: `concrete/bin/concrete5 c5:package:update einfach_bdp`.
+Neue Versionen gibt es als Zip unter [Releases](../../releases). Deine Inhalte (Seiten, Bilder, Termine) bleiben beim Update erhalten.
 
-> Vorher Datenbank und Dateien sichern. Das Update erscheint nur, wenn die Version höher ist als die installierte.
+**Sichern.** Sichere vorher die Datenbank und den Ordner `application/files/`, denn das Update ändert die Datenbank.
+
+**Einspielen.** Entpacke `einfach_bdp-<version>.zip` in den Ordner `packages/` deiner Concrete-Installation, sodass `packages/einfach_bdp/controller.php` existiert. Das Zip bringt den Ordner `einfach_bdp/` schon mit. Schiebe die alte Version vorher beiseite (`einfach_bdp.alt`), damit keine veralteten Dateien übrig bleiben, und lösche sie, sobald alles läuft.
+
+**Bestätigen.** Öffne als Administrator **Dashboard → Concrete erweitern → Add-Ons aktualisieren** und klicke bei einfachBdP auf **Update abschließen**. Leere danach den Cache unter **System & Einstellungen → Optimierung → Cache leeren**. Mit Konsolenzugriff geht es auch so: `php concrete/bin/concrete5 c5:package:update einfach_bdp`.
+
+**Kein Eintrag bei „Add-Ons aktualisieren“?** Dann ist die Version im Zip nicht höher als die installierte, oder das Zip liegt eine Ebene zu tief entpackt. Prüfe, ob `packages/einfach_bdp/controller.php` direkt existiert. Bei einem Fehler während des Updates stellst du die Dateien und die Datenbank aus dem Backup wieder her.
 
 ---
 
