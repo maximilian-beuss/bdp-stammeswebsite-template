@@ -4,10 +4,10 @@
     <!--
         Termine des Stammeskalenders.
 
-        Eigene Tabelle statt JSON im Block, weil drei Stellen darauf
-        zugreifen: der Kalenderblock, die iCal-Ausgabe und die
-        Dashboard-Maske. Außerdem muss nach Datum sortiert und auf
-        Zeiträume eingeschränkt werden.
+        Eigene Tabelle statt JSON im Block, weil mehrere Stellen darauf
+        zugreifen: der Kalenderblock, die iCal-Abos, der CalDAV-Server
+        und die Dashboard-Masken. Außerdem muss nach Datum sortiert und
+        auf Zeiträume eingeschränkt werden.
 
         beginn/ende sind DATETIME. Bei ganztägigen Terminen steht in
         beginn 00:00 und in ende 23:59 des letzten Tages; das Flag
@@ -32,7 +32,7 @@
         <field name="ganztaegig" type="I" size="1">
             <DEFAULT value="1"/>
         </field>
-        <field name="stufe" type="C" size="32">
+        <field name="stufe" type="C" size="48">
             <DEFAULT value="alle"/>
         </field>
         <field name="ort" type="C" size="255">
@@ -42,14 +42,20 @@
         <field name="link" type="C" size="512">
             <DEFAULT value=""/>
         </field>
-        <field name="uid" type="C" size="80">
+        <field name="uid" type="C" size="190">
             <DEFAULT value=""/>
+        </field>
+        <field name="caldavDatei" type="C" size="190">
+            <DEFAULT value=""/>
+        </field>
+        <field name="sequenz" type="I" size="6">
+            <DEFAULT value="0"/>
         </field>
         <field name="geaendert" type="T"/>
         <!--
             Entwurf: liegt im Jahresplan, ist aber noch nicht
             veröffentlicht. Erscheint weder im öffentlichen Kalender
-            noch im iCal-Abo — sonst bekämen Abonnenten jede
+            noch im Standard-iCal-Abo — sonst bekämen Abonnenten jede
             Planungsidee als Termin in ihren Kalender geschoben und
             gleich darauf wieder gelöscht.
         -->
@@ -62,12 +68,139 @@
         <index name="idx_stufe">
             <col>stufe</col>
         </index>
+        <index name="idx_uid">
+            <col>uid</col>
+        </index>
+        <index name="idx_caldav_datei">
+            <col>caldavDatei</col>
+        </index>
+    </table>
+
+    <!--
+        Selbst verwaltete Kategorien des Kalenders.
+
+        Jeder Termin gehört genau einer Kategorie (BdPTermine.stufe).
+        Die vier BdP-Stufen bleiben weiterhin in Stufen.php für den
+        Eckdaten-Block bestehen; der Kalender pflegt seine Kategorien
+        dynamisch hier.
+    -->
+    <table name="BdPKalenderKategorien">
+        <field name="kategorieID" type="I" size="10">
+            <KEY/>
+            <UNSIGNED/>
+            <AUTOINCREMENT/>
+        </field>
+        <field name="handle" type="C" size="48">
+            <NOTNULL/>
+        </field>
+        <field name="name" type="C" size="120">
+            <DEFAULT value=""/>
+        </field>
+        <field name="kurz" type="C" size="48">
+            <DEFAULT value=""/>
+        </field>
+        <field name="farbe" type="C" size="7">
+            <DEFAULT value="#0E4278"/>
+        </field>
+        <field name="kontrast" type="C" size="7">
+            <DEFAULT value="#FFFFFF"/>
+        </field>
+        <field name="standardIcs" type="I" size="1">
+            <DEFAULT value="1"/>
+        </field>
+        <field name="sortierung" type="I" size="6">
+            <DEFAULT value="0"/>
+        </field>
+        <field name="angelegt" type="T"/>
+        <index name="idx_kat_handle">
+            <col>handle</col>
+            <UNIQUE/>
+        </index>
+    </table>
+
+    <!--
+        Zusätzliche ICS-Abos (Feeds) mit frei wählbarer Kategorieauswahl.
+
+        Öffentliche Feeds (geheimToken leer) sind unter
+        /kalender/abo/{slug}.ics erreichbar und können im Kalenderblock
+        für das Abo-Fenster ausgewählt werden. Geschützte Feeds tragen
+        einen zufälligen 32-Zeichen-Token und sind nur unter
+        /kalender/abo/{slug}-{token}.ics abrufbar.
+    -->
+    <table name="BdPKalenderFeeds">
+        <field name="feedID" type="I" size="10">
+            <KEY/>
+            <UNSIGNED/>
+            <AUTOINCREMENT/>
+        </field>
+        <field name="slug" type="C" size="64">
+            <NOTNULL/>
+        </field>
+        <field name="titel" type="C" size="120">
+            <DEFAULT value=""/>
+        </field>
+        <field name="kategorien" type="X2"/>
+        <field name="geheimToken" type="C" size="64">
+            <DEFAULT value=""/>
+        </field>
+        <field name="mitEntwuerfen" type="I" size="1">
+            <DEFAULT value="0"/>
+        </field>
+        <field name="aktiv" type="I" size="1">
+            <DEFAULT value="1"/>
+        </field>
+        <field name="angelegt" type="T"/>
+        <index name="idx_feed_slug">
+            <col>slug</col>
+            <UNIQUE/>
+        </index>
+    </table>
+
+    <!--
+        App-Zugänge für den CalDAV-Server (/caldav/).
+
+        Getrennt von den ConcreteCMS-Adminpasswörtern: Jeder Zugang
+        trägt ein eigenes, zufällig erzeugtes Passwort (nur als
+        password_hash gespeichert), eigene Lese-/Schreibrechte und
+        eine wählbare Kategorieauswahl.
+    -->
+    <table name="BdPKalenderZugaenge">
+        <field name="zugangID" type="I" size="10">
+            <KEY/>
+            <UNSIGNED/>
+            <AUTOINCREMENT/>
+        </field>
+        <field name="benutzer" type="C" size="64">
+            <NOTNULL/>
+        </field>
+        <field name="passwortHash" type="C" size="255">
+            <NOTNULL/>
+        </field>
+        <field name="bezeichnung" type="C" size="120">
+            <DEFAULT value=""/>
+        </field>
+        <field name="modus" type="C" size="16">
+            <DEFAULT value="schreiben"/>
+        </field>
+        <field name="kategorien" type="X2"/>
+        <field name="mitEntwuerfen" type="I" size="1">
+            <DEFAULT value="0"/>
+        </field>
+        <field name="aktiv" type="I" size="1">
+            <DEFAULT value="1"/>
+        </field>
+        <field name="zuletztGenutzt" type="T"/>
+        <field name="angelegt" type="T"/>
+        <index name="idx_caldav_benutzer">
+            <col>benutzer</col>
+            <UNIQUE/>
+        </index>
     </table>
 
     <!--
         Schulferien und Feiertage. Getrennt von den Terminen, weil sie
         nicht redaktionell gepflegt, sondern jahrgangsweise eingespielt
-        werden, keine Kategorie tragen und nie im iCal-Abo landen.
+        werden, keine Kategorie tragen und nie im Standard-iCal-Abo landen.
     -->
     <table name="BdPKalenderfrei">
         <field name="freiID" type="I" size="10">
@@ -102,12 +235,6 @@
 
     <!--
         Protokoll der Abrufe bei mehr-schulferien.de.
-
-        Das ist der Cache-Schlüssel: Für ein Bundesland und ein Jahr
-        wird höchstens alle paar Tage einmal angefragt. Ohne dieses
-        Protokoll gäbe es keinen Weg zu erkennen, ob ein Jahr ohne
-        Ferien wirklich leer ist oder nur noch nie abgefragt wurde —
-        und jeder Aufruf ginge erneut ins Netz.
     -->
     <table name="BdPFerienabruf">
         <field name="abrufID" type="I" size="10">
@@ -140,18 +267,6 @@
 
     <!--
         Der Ideenspeicher der Jahresplanung.
-
-        Hier stehen Vorhaben, die es geben soll, für die aber noch kein
-        Datum feststeht — nur Titel, Dauer und Stufe. Aus dem Speicher
-        zieht man sie ins Jahr; dabei wird aus der Idee ein Termin im
-        Entwurfszustand, und die Idee verschwindet. Zurückziehen macht
-        daraus wieder eine Idee.
-
-        Eigene Tabelle statt eines Termins ohne Datum: Ein Termin ohne
-        Datum müsste in jeder Abfrage gesondert behandelt werden, und
-        beginn wäre nicht mehr NOT NULL. Eine Idee ist auch fachlich
-        etwas anderes als ein Termin — sie hat eine Dauer, aber keine
-        Lage im Jahr.
     -->
     <table name="BdPPlanungsideen">
         <field name="ideeID" type="I" size="10">
@@ -165,7 +280,7 @@
         <field name="tage" type="I" size="4">
             <DEFAULT value="1"/>
         </field>
-        <field name="stufe" type="C" size="32">
+        <field name="stufe" type="C" size="48">
             <DEFAULT value="alle"/>
         </field>
         <field name="notiz" type="X2"/>

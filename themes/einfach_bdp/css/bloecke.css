@@ -1245,6 +1245,27 @@
 }
 .bdp-kal__legende li { display: flex; align-items: center; gap: var(--sp-2); }
 
+.bdp-kal__legende-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bdp-kal__legende-knopf:hover,
+.bdp-kal__legende-knopf:focus-visible {
+  border-color: var(--c-rahmen);
+  background: var(--c-bg-gedaempft);
+}
+.bdp-kal__legende-knopf[aria-pressed="false"] {
+  opacity: .45;
+  text-decoration: line-through;
+}
+
 .bdp-kal__punkt {
   width: 14px;
   height: 14px;
@@ -1878,6 +1899,27 @@
   margin: 0 0 var(--sp-6);
   font-size: var(--fs-klein);
   color: var(--c-text-leise);
+}
+
+.bdp-kal__abowahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+}
+.bdp-kal__abowahl-knopf {
+  padding: 6px 12px;
+  border: 2px solid var(--bdp-blau);
+  background: var(--bdp-weiss);
+  color: var(--bdp-blau);
+  font: inherit;
+  font-size: var(--fs-klein);
+  font-weight: 700;
+  cursor: pointer;
+}
+.bdp-kal__abowahl-knopf[aria-pressed="true"] {
+  background: var(--bdp-blau);
+  color: var(--bdp-weiss);
 }
 
 .bdp-kal__abowege {

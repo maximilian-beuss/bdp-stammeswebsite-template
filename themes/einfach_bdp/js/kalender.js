@@ -162,13 +162,21 @@
     heute.setHours(12, 0, 0, 0);
 
     var anker = new Date(heute.getTime());     // welcher Monat/Halbjahr/Jahr
+    var alleTermine = [];
     var termine = [];
+    var aktiveFilter = {};
     var frei = [];
     var stufen = {};
     var fenster = null;
 
 
     /* --- Daten holen --------------------------------------------- */
+
+    function filterAnwenden() {
+      termine = alleTermine.filter(function (t) {
+        return aktiveFilter[t.stufe] !== false;
+      });
+    }
 
     function laden() {
       var url = wurzel.getAttribute('data-kal-daten');
@@ -190,14 +198,16 @@
           f.bis = ausText(f.ende);
           return f;
         });
-        termine = (d.termine || []).filter(function (t) {
-          return stufenFilter.length === 0 || stufenFilter.indexOf(t.stufe) !== -1;
-        }).map(function (t) {
+        alleTermine = (d.termine || []).map(function (t) {
           t.von = ausText(t.beginn);
           t.bis = ausText(t.ende);
           t.tage = tageZwischen(t.von, t.bis) + 1;
           return t;
         });
+        Object.keys(stufen).forEach(function (handle) {
+          aktiveFilter[handle] = true;
+        });
+        filterAnwenden();
       });
     }
 
@@ -748,6 +758,20 @@
         }
       }
 
+      if (legende) {
+        var filterKnoepfe = legende.querySelectorAll('[data-kal-filter]');
+        Array.prototype.forEach.call(filterKnoepfe, function (k) {
+          k.addEventListener('click', function () {
+            var handle = k.getAttribute('data-kal-filter');
+            var aktiv = k.getAttribute('aria-pressed') === 'true';
+            aktiveFilter[handle] = !aktiv;
+            k.setAttribute('aria-pressed', aktiv ? 'false' : 'true');
+            filterAnwenden();
+            zeichnen();
+          });
+        });
+      }
+
       /* Bei geänderter Fensterbreite passt womöglich eine andere Zahl
          Monate nebeneinander. Neu gezeichnet wird erst, wenn die
          Größenänderung zur Ruhe gekommen ist. */
@@ -782,6 +806,28 @@
       var kopieren = dialog.querySelector('[data-kal-abokopieren]');
       var feld = dialog.querySelector('[data-kal-aboadresse]');
       var meldung = dialog.querySelector('[data-kal-abomeldung]');
+      var googleLink = dialog.querySelector('[data-kal-abogoogle]');
+      var webcalLink = dialog.querySelector('[data-kal-abowebcal]');
+      var downloadLink = dialog.querySelector('[data-kal-abodownload]');
+      var aboKnoepfe = dialog.querySelectorAll('[data-kal-abowahl]');
+
+      if (aboKnoepfe.length > 0) {
+        Array.prototype.forEach.call(aboKnoepfe, function (wahl) {
+          wahl.addEventListener('click', function () {
+            Array.prototype.forEach.call(aboKnoepfe, function (b) {
+              b.setAttribute('aria-pressed', String(b === wahl));
+            });
+            var ical = wahl.getAttribute('data-ical') || '';
+            var webcal = wahl.getAttribute('data-webcal') || '';
+            var google = wahl.getAttribute('data-google') || '';
+            if (feld) { feld.value = ical; }
+            if (googleLink) { googleLink.setAttribute('href', google); }
+            if (webcalLink) { webcalLink.setAttribute('href', webcal); }
+            if (downloadLink) { downloadLink.setAttribute('href', ical); }
+            if (meldung) { meldung.textContent = ''; }
+          });
+        });
+      }
 
       if (kopieren && feld) {
         kopieren.addEventListener('click', function () {

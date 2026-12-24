@@ -454,6 +454,8 @@
 
     menue.querySelector('[data-plan-datum]').value = t.von;
     menue.querySelector('[data-plan-tage]').value = dauer;
+    var stufeFeld = menue.querySelector('[data-plan-stufe]');
+    if (stufeFeld) { stufeFeld.value = t.stufe; }
 
     menue.querySelector('[data-plan-veroeffentlichen]').textContent =
       t.entwurf ? 'Veröffentlichen' : 'Zurück auf Entwurf';
@@ -499,6 +501,23 @@
       sagen('Dauer geändert.');
     });
   });
+
+  var kategorieKnopf = menue.querySelector('[data-plan-kategorie]');
+  if (kategorieKnopf) {
+    kategorieKnopf.addEventListener('click', function () {
+      if (!offenerTermin) { return; }
+      var t = offenerTermin;
+      var neueStufe = menue.querySelector('[data-plan-stufe]').value;
+
+      schicken('kategorie_aendern', { terminID: t.id, stufe: neueStufe }).then(function (a) {
+        if (!a.ok) { sagen(a.meldung, true); return; }
+        t.stufe = neueStufe;
+        jahrZeichnen();
+        menueSchliessen();
+        sagen('Kategorie geändert.');
+      });
+    });
+  }
 
   menue.querySelector('[data-plan-veroeffentlichen]').addEventListener('click', function () {
     if (!offenerTermin) { return; }

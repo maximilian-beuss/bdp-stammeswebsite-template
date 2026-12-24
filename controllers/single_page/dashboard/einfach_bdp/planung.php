@@ -5,9 +5,9 @@ namespace Concrete\Package\EinfachBdp\Controller\SinglePage\Dashboard\EinfachBdp
 defined('C5_EXECUTE') or die('Access Denied.');
 
 use Concrete\Core\Page\Controller\DashboardPageController;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use EinfachBdP\Kalender\Kategorien;
 use EinfachBdP\Kalender\Speicher;
-use EinfachBdP\Kalender\Stufen;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
  * Jahresplanung.
@@ -40,7 +40,7 @@ class Planung extends DashboardPageController
         }
 
         $this->set('jahr', $jahr);
-        $this->set('stufen', Stufen::katalog());
+        $this->set('stufen', Kategorien::katalog());
         $this->set('termine', Speicher::jahr($jahr));
         $this->set('ideen', Speicher::ideen());
         $this->set('frei', Speicher::freieTage($jahr . '-01-01', $jahr . '-12-31'));
@@ -165,6 +165,20 @@ class Planung extends DashboardPageController
 
         $post = $this->request->request;
         Speicher::entwurfSetzen((int) $post->get('terminID'), !$post->get('entwurf'));
+
+        return $this->ja();
+    }
+
+    public function kategorie_aendern()
+    {
+        if (!$this->token->validate('bdp_planung')) {
+            return $this->nein($this->token->getErrorMessage());
+        }
+
+        $post = $this->request->request;
+        if (!Speicher::kategorieSetzen((int) $post->get('terminID'), (string) $post->get('stufe'))) {
+            return $this->nein(t('Die Kategorie konnte nicht geändert werden.'));
+        }
 
         return $this->ja();
     }

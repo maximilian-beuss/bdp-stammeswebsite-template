@@ -6,7 +6,6 @@ defined('C5_EXECUTE') or die('Access Denied.');
 
 use Concrete\Core\Asset\Asset;
 use Concrete\Core\Asset\AssetList;
-use Concrete\Core\Backup\ContentImporter;
 use Concrete\Core\Block\BlockType\BlockType;
 use Concrete\Core\Block\BlockType\Set as BlockTypeSet;
 use Concrete\Core\Package\Package;
@@ -15,14 +14,11 @@ use Concrete\Core\Page\Single as SinglePage;
 use Concrete\Core\Page\Theme\Theme as PageTheme;
 use Concrete\Core\Routing\RouterInterface;
 use Concrete\Core\Support\Facade\Application;
+use Concrete\Core\User\Group\Group;
+use EinfachBdP\Kalender\Kategorien;
 
 /**
- * Paket “einfachBdP” — die Redaktionswerkzeuge der Ortsgruppe.
- *
- * Zweck: Die Seiten bestanden aus großen HTML-Blöcken. Wer keinen
- * HTML-Quelltext lesen kann, konnte die Website faktisch nicht
- * pflegen. Dieses Paket ersetzt die HTML-Klötze durch Blöcke mit
- * ordentlichen Eingabemasken.
+ * Paket „einfachBdP“ — Theme und Redaktionswerkzeuge für BdP-Ortsgruppen.
  *
  * Ablage der Daten
  * ----------------
@@ -34,14 +30,14 @@ use Concrete\Core\Support\Facade\Application;
  *
  * Termine sind die Ausnahme: sie stehen in einer eigenen Tabelle
  * (BdPTermine). Sie werden von mehreren Stellen gelesen — vom
- * Kalenderblock, von der iCal-Ausgabe und von der Dashboard-Maske —
- * und müssen nach Datum sortierbar sein.
+ * Kalenderblock, von den iCal-Abos, vom CalDAV-Server und von den
+ * Dashboard-Masken — und müssen nach Datum sortierbar sein.
  */
 class Controller extends Package
 {
     protected $pkgHandle = 'einfach_bdp';
     protected $appVersionRequired = '9.0.0';
-    protected $pkgVersion = '1.9.0';
+    protected $pkgVersion = '2.0.0';
     protected $pkgAutoloaderRegistries = [
         'src/EinfachBdp' => '\EinfachBdP',
     ];
@@ -79,7 +75,7 @@ class Controller extends Package
 
     public function getPackageDescription()
     {
-        return t('Blöcke und Werkzeuge für BdP-Ortsgruppen: Seitenkopf, Hero, Galerie, Kalender, Aufnahmeantrag, Kämmerei und Telefonnummern.');
+        return t('Theme, Blöcke und Werkzeuge für BdP-Ortsgruppen: Seitenkopf, Hero, Galerie, Kalender mit eigenen Kategorien/ICS-Abos/CalDAV, Aufnahmeantrag, Kämmerei und Telefonnummern.');
     }
 
     public function install()
@@ -95,9 +91,9 @@ class Controller extends Package
     }
 
     /**
-     * Blocktypen und Dashboard-Seite anlegen. Wird auch beim Upgrade
-     * durchlaufen, damit neu hinzugekommene Blöcke ohne Neuinstallation
-     * erscheinen.
+     * Theme, Blocktypen, Dashboard-Seiten, Startkategorien und Migrationen.
+     * Wird auch beim Upgrade durchlaufen, damit neu hinzugekommene Blöcke
+     * und Dashboard-Seiten ohne Neuinstallation erscheinen.
      */
     protected function installiereInhalte($paket)
     {
@@ -121,46 +117,82 @@ class Controller extends Package
             }
         }
 
-        $this->einzelseite($paket, '/dashboard/einfach_bdp', t('einfachBdP'), t('Termine und Einstellungen'));
-        $this->einzelseite($paket, '/dashboard/einfach_bdp/termine', t('Termine'), t('Termine des Stammeskalenders pflegen'));
-        $this->einzelseite($paket, '/dashboard/einfach_bdp/planung', t('Jahresplanung'), t('Termine eines Jahres per Ziehen anordnen'));
-        $this->einzelseite($paket, '/dashboard/einfach_bdp/stamm', t('Stamm'), t('Stammesname, Ort, Logo und Topbar-Links'));
+        $admins = Group::getByID(ADMIN_GROUP_ID);
+
+        $this->einzelseite($paket, '/dashboard/einfach_bdp', t('einfachBdP'), t('Termine und Einstellungen'), $admins);
+        $this->einzelseite($paket, '/dashboard/einfach_bdp/stamm', t('Stamm'), t('Stammesname, Ort, Logo und Topbar-Links'), $admins);
+        $this->einzelseite($paket, '/dashboard/einfach_bdp/termine', t('Termine'), t('Termine des Stammeskalenders pflegen'), $admins);
+        $this->einzelseite($paket, '/dashboard/einfach_bdp/planung', t('Jahresplanung'), t('Termine eines Jahres per Ziehen anordnen'), $admins);
+        $this->einzelseite($paket, '/dashboard/einfach_bdp/kategorien', t('Kategorien & ICS-Abos'), t('Eigene Kategorien, Standard-ICS und zusätzliche Kalender-Abos verwalten'), $admins);
+        $this->einzelseite($paket, '/dashboard/einfach_bdp/caldav', t('CalDAV-Zugänge'), t('App-Zugänge und Serverdiagnose für den CalDAV-Abgleich'), $admins);
+
+        Kategorien::sicherstellen();
+        $this->migriereKalenderBloecke();
     }
 
     /**
-     * Legt eine Einzelseite an, falls sie fehlt.
-     *
-     * SinglePage::add gibt eine vorhandene Seite unverändert zurück,
-     * kennt aber kein getByPath — deshalb die Prüfung über Page.
+     * Bestehende Kalenderblöcke auf explizite Auswahl umstellen,
+     * damit später neu angelegte Kategorien niemals ungefragt auf
+     * öffentlichen Seiten erscheinen.
      */
-    protected function einzelseite($paket, $pfad, $name, $beschreibung)
+    protected function migriereKalenderBloecke()
     {
-        $vorhanden = Page::getByPath($pfad);
-
-        if (is_object($vorhanden) && !$vorhanden->isError()) {
-            return $vorhanden;
+        try {
+            $db = Application::getFacadeApplication()->make('database')->connection();
+            $db->executeStatement(
+                "UPDATE btBdPKalender
+                    SET stufen = 'woelflinge,pfadfinder,ranger,alle'
+                  WHERE stufen IS NULL OR TRIM(stufen) = ''"
+            );
+            $db->executeStatement(
+                "UPDATE btBdPKalender
+                    SET aboFeeds = 'standard'
+                  WHERE aboFeeds IS NULL OR TRIM(aboFeeds) = ''"
+            );
+        } catch (\Throwable $e) {
+            // Spalte oder Tabelle wird beim Upgrade ggf. erst angelegt.
         }
+    }
 
-        $seite = SinglePage::add($pfad, $paket);
+    protected function einzelseite($paket, $pfad, $name, $beschreibung, $admins = null)
+    {
+        $seite = Page::getByPath($pfad);
+
+        if (!is_object($seite) || $seite->isError()) {
+            $seite = SinglePage::add($pfad, $paket);
+        }
 
         if (is_object($seite) && !$seite->isError()) {
             $seite->update(['cName' => $name, 'cDescription' => $beschreibung]);
+            if (is_object($admins)) {
+                $seite->assignPermissions($admins, ['view_page']);
+            }
         }
 
         return $seite;
     }
 
     /**
-     * Die iCal-Ausgabe. Liegt bewusst außerhalb des Blocks: ein
-     * Kalenderabo darf nicht davon abhängen, auf welcher Seite gerade
-     * ein Kalenderblock steht.
+     * Routen für ICS-Abos, JSON-Daten, CalDAV und Telefon-Freigabe.
      */
     public function on_start()
     {
         /** @var RouterInterface $router */
         $router = $this->app->make(RouterInterface::class);
         $router->get('/kalender/termine.ics', '\EinfachBdP\Kalender\Ausgabe::ical');
+        $router->get('/kalender/abo/{kennung}.ics', '\EinfachBdP\Kalender\Ausgabe::abo')
+            ->setRequirements(['kennung' => '[a-zA-Z0-9_-]+']);
         $router->get('/kalender/daten', '\EinfachBdP\Kalender\Ausgabe::daten');
+
+        // CalDAV-Auto-Discovery & WebDAV-Endpunkte (alle HTTP-Methoden inkl. PROPFIND/REPORT/MOVE)
+        $router->get('/.well-known/caldav', '\EinfachBdP\Kalender\CalDav\Server::wellKnown')
+            ->setMethods([]);
+        $router->all('/caldav', '\EinfachBdP\Kalender\CalDav\Server::handle')
+            ->setMethods([]);
+        $router->all('/caldav/{pfad}', '\EinfachBdP\Kalender\CalDav\Server::handle')
+            ->setRequirements(['pfad' => '.+'])
+            ->setMethods([]);
+
         $router->get('/telefon/konfig', '\EinfachBdP\Telefon\Endpunkt::konfig');
         $router->post('/telefon/pruefen', '\EinfachBdP\Telefon\Endpunkt::pruefen');
         $router->get('/telefon/nummern', '\EinfachBdP\Telefon\Endpunkt::nummern');
@@ -169,15 +201,7 @@ class Controller extends Package
     }
 
     /**
-     * Plyr und seine Anbindung als Assets anmelden.
-     *
-     * Angemeldet heißt nicht geladen: Der Videoblock fordert sie in
-     * registerViewAssets() an, und nur dann landen sie im Quelltext.
-     *
-     * minify und combine bleiben aus. Plyr ist bereits minimiert, und
-     * video.js leitet den Pfad zum Symbol-Sprite aus seiner eigenen
-     * Adresse ab — in einer zusammengefassten Datei stimmte der nicht
-     * mehr.
+     * Plyr, Einwilligung und GiroCode-Skripte als Assets anmelden.
      */
     protected function videoAssets()
     {
@@ -204,9 +228,6 @@ class Controller extends Package
             'combine' => false,
         ], $this);
 
-        /* Die Einwilligungen. Eigene Datei und nicht in theme.js:
-           Karte und Widerrufsliste sind zwei Blöcke desselben
-           Pakets, und das Skript soll mit ihnen wandern. */
         $liste->register('javascript', 'einfach_bdp/einwilligung', 'js/einwilligung.js', [
             'version' => '1.0',
             'position' => Asset::ASSET_POSITION_FOOTER,

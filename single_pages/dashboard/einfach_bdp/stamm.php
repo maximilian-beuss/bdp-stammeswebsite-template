@@ -57,6 +57,7 @@ $linkZeile = function ($gruppe, $i, array $e = []) use ($form) {
 ?>
 
 <div class="ccm-dashboard-content-full">
+    <?php \Concrete\Core\View\View::element('dashboard_navigation', ['aktiv' => 'stamm'], 'einfach_bdp'); ?>
 
     <?php if ($controller->get('success')) { ?>
         <div class="alert alert-success"><?= h($controller->get('success')) ?></div>

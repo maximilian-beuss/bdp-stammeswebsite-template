@@ -40,7 +40,7 @@ $kopfDaten = null;
 
 $stack = \Concrete\Core\Page\Stack\Stack::getByName('Kopfzeile');
 if ($stack && !$stack->isError()) {
-    $blocks = $stack->getBlocks('Stacks');
+    $blocks = $stack->getBlocks(STACKS_AREA_NAME);
     foreach ($blocks as $bl) {
         if ($bl->getBlockTypeHandle() === 'bdp_kopfzeile') {
             $kopfDaten = $bl->getController();

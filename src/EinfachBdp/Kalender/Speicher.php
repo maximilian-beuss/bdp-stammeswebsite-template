@@ -5,14 +5,10 @@ namespace EinfachBdP\Kalender;
 defined('C5_EXECUTE') or die('Access Denied.');
 
 use Concrete\Core\Support\Facade\Application;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Lesen und Schreiben der Termine.
- *
- * Bewusst schlichtes SQL statt Doctrine-Entitäten: es sind zwei
- * Tabellen mit je einer Handvoll Spalten, und die Abfragen, die der
- * Kalender braucht, sind alle von der Form „alles, was den Zeitraum
- * X berührt“.
  *
  * Der Überschneidungstest lautet immer beginn <= bis AND ende >= von.
  * Damit erwischt er auch Termine, die vor dem Zeitraum anfangen und
@@ -26,24 +22,42 @@ class Speicher
         return Application::getFacadeApplication()->make('database')->connection();
     }
 
+    protected static function uidDomain()
+    {
+        try {
+            $host = strtolower(trim((string) Request::createFromGlobals()->getHost()));
+            $host = preg_replace('/[^a-z0-9.-]/', '', $host);
+            if ($host !== '' && $host !== 'localhost' && $host !== '127.0.0.1') {
+                return $host;
+            }
+        } catch (\Throwable $e) {
+            // ignorieren
+        }
+
+        return 'stammeskalender.local';
+    }
+
     /**
      * Termine, die den Zeitraum berühren.
      *
-     * @param string $von    Y-m-d
-     * @param string $bis    Y-m-d
-     * @param array  $stufen leer = alle
+     * @param string $von            Y-m-d
+     * @param string $bis            Y-m-d
+     * @param array  $stufen         Kategorie-Handles
+     * @param bool   $mitEntwuerfen
+     * @param bool   $leerHeisstAlle false = leere Liste liefert []
      */
-    public static function zeitraum($von, $bis, array $stufen = [], $mitEntwuerfen = false)
+    public static function zeitraum($von, $bis, array $stufen = [], $mitEntwuerfen = false, $leerHeisstAlle = true)
     {
-        /* Entwürfe bleiben draußen. Sie liegen im Jahresplan, sind aber
-           noch nicht beschlossen — im öffentlichen Kalender hätten sie
-           nichts verloren, und über das iCal-Abo landeten sie in den
-           Kalendern der Leute. */
+        $stufen = array_values(array_filter($stufen, ['\EinfachBdP\Kalender\Kategorien', 'gibt']));
+
+        if (!$leerHeisstAlle && count($stufen) === 0) {
+            return [];
+        }
+
         $sql = 'SELECT * FROM BdPTermine WHERE beginn <= ? AND ende >= ?'
             . ($mitEntwuerfen ? '' : ' AND entwurf = 0');
         $werte = [$bis . ' 23:59:59', $von . ' 00:00:00'];
 
-        $stufen = array_values(array_filter($stufen, ['\EinfachBdP\Kalender\Stufen', 'gibt']));
         if (count($stufen) > 0) {
             $sql .= ' AND stufe IN (' . implode(',', array_fill(0, count($stufen), '?')) . ')';
             $werte = array_merge($werte, $stufen);
@@ -55,16 +69,60 @@ class Speicher
     }
 
     /**
-     * Alle Termine ab einem Stichtag. Für die iCal-Datei und die
+     * Alle Termine ab einem Stichtag. Für die iCal-Feeds und die
      * Terminliste.
+     *
+     * @param string     $stichtag
+     * @param int        $grenze
+     * @param array|null $kategorien     null = keine Einschränkung; [] = keine Termine
+     * @param bool       $mitEntwuerfen
      */
-    public static function ab($stichtag, $grenze = 500)
+    public static function ab($stichtag, $grenze = 500, ?array $kategorien = null, $mitEntwuerfen = false)
     {
-        return self::db()->fetchAllAssociative(
-            'SELECT * FROM BdPTermine WHERE ende >= ? AND entwurf = 0
-              ORDER BY beginn ASC LIMIT ' . (int) $grenze,
-            [$stichtag . ' 00:00:00']
-        );
+        $sql = 'SELECT * FROM BdPTermine WHERE ende >= ?'
+            . ($mitEntwuerfen ? '' : ' AND entwurf = 0');
+        $werte = [$stichtag . ' 00:00:00'];
+
+        if ($kategorien !== null) {
+            $kategorien = array_values(array_filter($kategorien, ['\EinfachBdP\Kalender\Kategorien', 'gibt']));
+            if (count($kategorien) === 0) {
+                return [];
+            }
+            $sql .= ' AND stufe IN (' . implode(',', array_fill(0, count($kategorien), '?')) . ')';
+            $werte = array_merge($werte, $kategorien);
+        }
+
+        $sql .= ' ORDER BY beginn ASC LIMIT ' . (int) $grenze;
+
+        return self::db()->fetchAllAssociative($sql, $werte);
+    }
+
+    /**
+     * Alle Termine einer einzelnen Kategorie (für CalDAV-Collections).
+     *
+     * @return array[]
+     */
+    public static function fuerKategorie($kategorieHandle, $mitEntwuerfen = false, $vonZeit = null, $bisZeit = null)
+    {
+        $sql = 'SELECT * FROM BdPTermine WHERE stufe = ?'
+            . ($mitEntwuerfen ? '' : ' AND entwurf = 0');
+        $werte = [(string) $kategorieHandle];
+
+        if ($vonZeit !== null && $bisZeit !== null) {
+            $sql .= ' AND beginn <= ? AND ende >= ?';
+            $werte[] = (string) $bisZeit;
+            $werte[] = (string) $vonZeit;
+        } elseif ($vonZeit !== null) {
+            $sql .= ' AND ende >= ?';
+            $werte[] = (string) $vonZeit;
+        } elseif ($bisZeit !== null) {
+            $sql .= ' AND beginn <= ?';
+            $werte[] = (string) $bisZeit;
+        }
+
+        $sql .= ' ORDER BY beginn ASC, terminID ASC';
+
+        return self::db()->fetchAllAssociative($sql, $werte);
     }
 
     public static function alle($mitEntwuerfen = true)
@@ -94,10 +152,6 @@ class Speicher
 
     /**
      * Verschiebt einen Termin, ohne seine Dauer zu ändern.
-     *
-     * Die Dauer wird aus dem alten Zeitraum übernommen und auf den
-     * neuen Beginn addiert. Wer im Jahresplan ein Lager verschiebt,
-     * will es verschieben und nicht verkürzen.
      */
     public static function verschieben($terminID, $neuerTag)
     {
@@ -113,21 +167,54 @@ class Speicher
 
         $neuesEnde = date('Y-m-d', strtotime('+' . $dauer . ' days', strtotime($neuerTag)));
 
-        self::db()->update('BdPTermine', [
-            'beginn' => $neuerTag . ' ' . substr($termin['beginn'], 11),
-            'ende' => $neuesEnde . ' ' . substr($termin['ende'], 11),
-            'geaendert' => date('Y-m-d H:i:s'),
-        ], ['terminID' => (int) $terminID]);
+        self::db()->executeStatement(
+            'UPDATE BdPTermine
+                SET beginn = ?, ende = ?, geaendert = ?, sequenz = COALESCE(sequenz, 0) + 1
+              WHERE terminID = ?',
+            [
+                $neuerTag . ' ' . substr($termin['beginn'], 11),
+                $neuesEnde . ' ' . substr($termin['ende'], 11),
+                date('Y-m-d H:i:s'),
+                (int) $terminID,
+            ]
+        );
 
         return true;
     }
 
     public static function entwurfSetzen($terminID, $entwurf)
     {
-        self::db()->update('BdPTermine', [
-            'entwurf' => $entwurf ? 1 : 0,
-            'geaendert' => date('Y-m-d H:i:s'),
-        ], ['terminID' => (int) $terminID]);
+        self::db()->executeStatement(
+            'UPDATE BdPTermine
+                SET entwurf = ?, geaendert = ?, sequenz = COALESCE(sequenz, 0) + 1
+              WHERE terminID = ?',
+            [
+                $entwurf ? 1 : 0,
+                date('Y-m-d H:i:s'),
+                (int) $terminID,
+            ]
+        );
+    }
+
+    public static function kategorieSetzen($terminID, $stufe)
+    {
+        $termin = self::einer($terminID);
+        if (!$termin || !Kategorien::gibt($stufe)) {
+            return false;
+        }
+
+        self::db()->executeStatement(
+            'UPDATE BdPTermine
+                SET stufe = ?, geaendert = ?, sequenz = COALESCE(sequenz, 0) + 1
+              WHERE terminID = ?',
+            [
+                (string) $stufe,
+                date('Y-m-d H:i:s'),
+                (int) $terminID,
+            ]
+        );
+
+        return true;
     }
 
     public static function einer($terminID)
@@ -140,6 +227,107 @@ class Speicher
         return $zeile ?: null;
     }
 
+    /* ---------------------------------------------------------------
+       ICS- & CalDAV-Kennungen
+       --------------------------------------------------------------- */
+
+    public static function vollUid(array $t)
+    {
+        $uid = trim((string) ($t['uid'] ?? ''));
+        $domain = self::uidDomain();
+
+        if ($uid === '') {
+            return 't' . (int) $t['terminID'] . '@' . $domain;
+        }
+        if (strpos($uid, '@') === false && preg_match('/^[a-f0-9]{24}$/', $uid)) {
+            return $uid . '@' . $domain;
+        }
+
+        return $uid;
+    }
+
+    public static function dateiname(array $t)
+    {
+        $datei = trim((string) ($t['caldavDatei'] ?? ''));
+        if ($datei !== '') {
+            return $datei;
+        }
+
+        $basis = trim((string) ($t['uid'] ?? ''));
+        if ($basis === '') {
+            $basis = 't' . (int) $t['terminID'];
+        }
+
+        return preg_replace('/[^A-Za-z0-9._@-]/', '_', $basis) . '.ics';
+    }
+
+    public static function etag(array $t)
+    {
+        return '"' . sha1(
+            (int) $t['terminID']
+            . ':' . (string) ($t['uid'] ?? '')
+            . ':' . (string) ($t['stufe'] ?? '')
+            . ':' . (string) ($t['geaendert'] ?? '')
+            . ':' . (int) ($t['sequenz'] ?? 0)
+            . ':' . (int) ($t['entwurf'] ?? 0)
+        ) . '"';
+    }
+
+    public static function ctag($kategorieHandle, array $termine)
+    {
+        return sha1(
+            (string) $kategorieHandle . '|' . implode(';', array_map(static function (array $t) {
+                return (int) $t['terminID']
+                    . ':' . (string) ($t['geaendert'] ?? '')
+                    . ':' . (int) ($t['sequenz'] ?? 0)
+                    . ':' . (int) ($t['entwurf'] ?? 0);
+            }, $termine))
+        );
+    }
+
+    public static function findeInKategorieNachDatei($kategorieHandle, $dateiname, $mitEntwuerfen = true)
+    {
+        $dateiname = (string) $dateiname;
+        foreach (self::fuerKategorie($kategorieHandle, $mitEntwuerfen) as $t) {
+            if (($t['caldavDatei'] ?? '') === $dateiname || self::dateiname($t) === $dateiname) {
+                return $t;
+            }
+        }
+
+        return null;
+    }
+
+    public static function findeNachUid($uid)
+    {
+        $uid = trim((string) $uid);
+        if ($uid === '') {
+            return null;
+        }
+
+        $db = self::db();
+        $zeile = $db->fetchAssociative('SELECT * FROM BdPTermine WHERE uid = ?', [$uid]);
+        if ($zeile) {
+            return $zeile;
+        }
+
+        $atPos = strpos($uid, '@');
+        if ($atPos !== false) {
+            $kurz = substr($uid, 0, $atPos);
+            $zeile = $db->fetchAssociative('SELECT * FROM BdPTermine WHERE uid = ?', [$kurz]);
+            if ($zeile) {
+                return $zeile;
+            }
+            if (preg_match('/^[vt](\d+)$/', $kurz, $m)) {
+                $zeile = $db->fetchAssociative('SELECT * FROM BdPTermine WHERE terminID = ?', [(int) $m[1]]);
+                if ($zeile) {
+                    return $zeile;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Anlegen oder ändern. Gibt die ID zurück.
      */
@@ -147,12 +335,13 @@ class Speicher
     {
         $db = self::db();
 
+        $stufe = (string) ($daten['stufe'] ?? '');
         $satz = [
             'titel' => mb_substr(trim((string) ($daten['titel'] ?? '')), 0, 255),
             'beginn' => (string) ($daten['beginn'] ?? ''),
             'ende' => (string) ($daten['ende'] ?? ''),
             'ganztaegig' => empty($daten['ganztaegig']) ? 0 : 1,
-            'stufe' => Stufen::gibt($daten['stufe'] ?? '') ? $daten['stufe'] : Stufen::ALLE,
+            'stufe' => Kategorien::gibt($stufe) ? $stufe : Kategorien::standardHandle(),
             'ort' => mb_substr(trim((string) ($daten['ort'] ?? '')), 0, 255),
             'beschreibung' => (string) ($daten['beschreibung'] ?? ''),
             'link' => mb_substr(trim((string) ($daten['link'] ?? '')), 0, 512),
@@ -167,14 +356,26 @@ class Speicher
 
         $terminID = (int) $terminID;
         if ($terminID > 0) {
+            $alt = self::einer($terminID);
+            $satz['sequenz'] = ((int) ($alt['sequenz'] ?? 0)) + 1;
+
+            if (array_key_exists('caldavDatei', $daten)) {
+                $satz['caldavDatei'] = mb_substr(trim((string) $daten['caldavDatei']), 0, 190);
+            }
+            if (array_key_exists('uid', $daten) && trim((string) $daten['uid']) !== '') {
+                $satz['uid'] = mb_substr(trim((string) $daten['uid']), 0, 190);
+            }
+
             $db->update('BdPTermine', $satz, ['terminID' => $terminID]);
 
             return $terminID;
         }
 
-        // Die UID bleibt über Änderungen hinweg stabil, sonst legen
-        // abonnierte Kalender bei jeder Korrektur einen neuen Termin an.
-        $satz['uid'] = bin2hex(random_bytes(12));
+        $eigeneUid = trim((string) ($daten['uid'] ?? ''));
+        $satz['uid'] = $eigeneUid !== '' ? mb_substr($eigeneUid, 0, 190) : bin2hex(random_bytes(12));
+        $satz['caldavDatei'] = mb_substr(trim((string) ($daten['caldavDatei'] ?? '')), 0, 190);
+        $satz['sequenz'] = 0;
+
         $db->insert('BdPTermine', $satz);
 
         return (int) $db->lastInsertId();
@@ -209,11 +410,12 @@ class Speicher
     public static function ideeSichern(array $daten, $ideeID = 0)
     {
         $db = self::db();
+        $stufe = (string) ($daten['stufe'] ?? '');
 
         $satz = [
             'titel' => mb_substr(trim((string) ($daten['titel'] ?? '')), 0, 255),
             'tage' => max(1, min(365, (int) ($daten['tage'] ?? 1))),
-            'stufe' => Stufen::gibt($daten['stufe'] ?? '') ? $daten['stufe'] : Stufen::ALLE,
+            'stufe' => Kategorien::gibt($stufe) ? $stufe : Kategorien::standardHandle(),
             'notiz' => (string) ($daten['notiz'] ?? ''),
         ];
 
@@ -240,11 +442,6 @@ class Speicher
         self::db()->delete('BdPPlanungsideen', ['ideeID' => (int) $ideeID]);
     }
 
-    /**
-     * Aus einer Idee wird ein Entwurf im Jahr.
-     *
-     * @return int|false neue Termin-ID
-     */
     public static function ideeAblegen($ideeID, $tag)
     {
         $idee = self::idee($ideeID);
@@ -272,9 +469,6 @@ class Speicher
         return $terminID;
     }
 
-    /**
-     * Und zurück: aus einem Termin wird wieder eine Idee.
-     */
     public static function zurueckInDenSpeicher($terminID)
     {
         $termin = self::einer($terminID);
@@ -311,14 +505,6 @@ class Speicher
         );
     }
 
-    /**
-     * @param string $quelle api | gerechnet | hand
-     *               Wichtig für das Aufräumen: Sobald die Schnittstelle
-     *               ein Jahr geliefert hat, fliegen die gerechneten
-     *               Feiertage dieses Jahres raus, damit nicht
-     *               „Neujahr“ und „Neujahrstag“ nebeneinander stehen.
-     *               Von Hand Eingetragenes bleibt immer.
-     */
     public static function freiSetzen($titel, $von, $bis, $art, $quelle = 'hand')
     {
         $db = self::db();
@@ -343,10 +529,6 @@ class Speicher
         return (int) $db->lastInsertId();
     }
 
-    /**
-     * Entfernt die gerechneten Feiertage eines Jahres. Wird gerufen,
-     * nachdem die Schnittstelle dasselbe Jahr geliefert hat.
-     */
     public static function gerechneteLoeschen($jahr)
     {
         return (int) self::db()->executeStatement(

@@ -63,6 +63,8 @@ $daten = [
 
 <div class="ccm-dashboard-content-full bdp-plan" data-plan>
 
+    <?php \Concrete\Core\View\View::element('dashboard_navigation', ['aktiv' => 'planung'], 'einfach_bdp'); ?>
+
     <script type="application/json" data-plan-daten><?= json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 
     <div class="bdp-plan__kopf">
@@ -157,7 +159,7 @@ $daten = [
                                name="tage" value="1" min="1" max="365">
                     </div>
                     <div class="col-8">
-                        <label class="form-label small" for="idee-stufe"><?= t('Stufe') ?></label>
+                        <label class="form-label small" for="idee-stufe"><?= t('Kategorie') ?></label>
                         <select class="form-select form-select-sm" id="idee-stufe" name="stufe">
                             <?php foreach ($stufen as $handle => $s) { ?>
                                 <option value="<?= h($handle) ?>"><?= h($s['name']) ?></option>
@@ -200,6 +202,18 @@ $daten = [
             </div>
         </div>
 
+        <div class="bdp-plan__menue-feld">
+            <label class="form-label small" for="plan-stufe"><?= t('Kategorie') ?></label>
+            <div class="input-group input-group-sm">
+                <select class="form-select" id="plan-stufe" data-plan-stufe>
+                    <?php foreach ($stufen as $handle => $s) { ?>
+                        <option value="<?= h($handle) ?>"><?= h($s['name']) ?></option>
+                    <?php } ?>
+                </select>
+                <button type="button" class="btn btn-primary" data-plan-kategorie><?= t('Ändern') ?></button>
+            </div>
+        </div>
+
         <div class="bdp-plan__menue-knoepfe">
             <button type="button" class="btn btn-sm btn-success" data-plan-veroeffentlichen></button>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-plan-zurueck>
@@ -221,4 +235,4 @@ $daten = [
 </div>
 
 <link rel="stylesheet" href="<?= DIR_REL ?>/packages/einfach_bdp/css/planung.css?v=8">
-<script src="<?= DIR_REL ?>/packages/einfach_bdp/js/planung.js?v=4"></script>
+<script src="<?= DIR_REL ?>/packages/einfach_bdp/js/planung.js?v=5"></script>

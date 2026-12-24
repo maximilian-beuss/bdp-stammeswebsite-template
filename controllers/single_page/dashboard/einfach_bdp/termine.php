@@ -7,8 +7,8 @@ defined('C5_EXECUTE') or die('Access Denied.');
 use Concrete\Core\Page\Controller\DashboardPageController;
 use EinfachBdP\Kalender\Feiertage;
 use EinfachBdP\Kalender\Ferienquelle;
+use EinfachBdP\Kalender\Kategorien;
 use EinfachBdP\Kalender\Speicher;
-use EinfachBdP\Kalender\Stufen;
 
 /**
  * Terminpflege im Dashboard.
@@ -22,7 +22,7 @@ class Termine extends DashboardPageController
     public function view()
     {
         $this->set('termine', Speicher::alle());
-        $this->set('stufen', Stufen::katalog());
+        $this->set('stufen', Kategorien::katalog());
         $this->set('frei', Speicher::freieTage(date('Y-01-01', strtotime('-1 year')), date('Y-12-31', strtotime('+3 years'))));
         $this->set('bearbeiten', null);
         $this->set('jahr', (int) date('Y'));
@@ -94,6 +94,7 @@ class Termine extends DashboardPageController
             'ort' => (string) $post->get('ort'),
             'beschreibung' => (string) $post->get('beschreibung'),
             'link' => (string) $post->get('link'),
+            'entwurf' => (bool) $post->get('entwurf'),
         ], (int) $post->get('terminID'));
 
         $this->flash('success', t('Termin gespeichert.'));

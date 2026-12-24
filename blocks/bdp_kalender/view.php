@@ -1,7 +1,7 @@
 <?php
 defined('C5_EXECUTE') or die('Access Denied.');
 
-use EinfachBdP\Kalender\Stufen;
+use EinfachBdP\Kalender\Kategorien;
 
 /**
  * @var array  $termine
@@ -10,12 +10,16 @@ use EinfachBdP\Kalender\Stufen;
  * @var array  $gewaehlteStufen
  * @var string $datenUrl
  * @var string $icalUrl
+ * @var array  $aboListe
  * @var string $ansicht
  * @var int    $zeigeFrei
  * @var int    $zeigeAbo
  * @var int    $zeigeUmschalter
  * @var int    $sechseckAktiviert
  */
+
+$aboListe = isset($aboListe) && is_array($aboListe) ? $aboListe : [];
+$erstesAbo = count($aboListe) > 0 ? $aboListe[0] : null;
 
 $monatsnamen = ['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
     'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -84,21 +88,29 @@ $spanne = function (array $t) use ($monatsnamen) {
     </div>
 
     <?php
-    /* Die Legende ist keine Dekoration: ohne sie wäre die Stufe eines
+    /* Die Legende ist keine Dekoration: ohne sie wäre die Kategorie eines
        Termins nur an der Farbe erkennbar, und Farbe allein darf keine
-       Information tragen ✅ WCAG 1.4.1. Deshalb steht die Stufe
+       Information tragen ✅ WCAG 1.4.1. Deshalb steht die Kategorie
        zusätzlich im Text jedes Termins. */
     ?>
     <ul class="bdp-kal__legende">
+        <?php $kannFiltern = count($stufenKatalog) > 1; ?>
         <?php foreach ($stufenKatalog as $handle => $stufe) { ?>
-            <?php if (count($gewaehlteStufen) > 0 && !in_array($handle, $gewaehlteStufen, true)) { continue; } ?>
             <li>
-                <span class="bdp-kal__punkt" style="--stufe:<?= h($stufe['farbe']) ?>" aria-hidden="true"></span>
-                <?= h($stufe['name']) ?>
+                <?php if ($kannFiltern) { ?>
+                    <button type="button" class="bdp-kal__legende-knopf"
+                            data-kal-filter="<?= h($handle) ?>"
+                            aria-pressed="true">
+                        <span class="bdp-kal__punkt" style="--stufe:<?= h($stufe['farbe']) ?>" aria-hidden="true"></span>
+                        <?= h($stufe['name']) ?>
+                    </button>
+                <?php } else { ?>
+                    <span class="bdp-kal__punkt" style="--stufe:<?= h($stufe['farbe']) ?>" aria-hidden="true"></span>
+                    <?= h($stufe['name']) ?>
+                <?php } ?>
             </li>
         <?php } ?>
         <?php if ($zeigeFrei) { ?>
-            <?php // In der Listenansicht gibt es keine freien Tage, dann blendet kalender.js diesen Punkt aus. ?>
             <li data-kal-legende-frei>
                 <span class="bdp-kal__punkt bdp-kal__punkt--frei" aria-hidden="true"></span>
                 <?= t('Schulfrei: Ferien, Feiertage, Wochenende') ?>
@@ -106,23 +118,13 @@ $spanne = function (array $t) use ($monatsnamen) {
         <?php } ?>
     </ul>
 
-    <?php // Hierhin zeichnet kalender.js. Ohne Skript bleibt es leer. ?>
     <div class="bdp-kal__flaeche" data-kal-flaeche></div>
 
-    <?php
-    /* Die Terminliste steht immer im HTML. Ohne JavaScript ist sie die
-       ganze Ausgabe; mit JavaScript blendet das Skript sie aus, sobald
-       eine der gezeichneten Ansichten steht. */
-    ?>
     <div class="bdp-kal__ersatz" data-kal-ersatz>
         <?php if (count($kommend) === 0) { ?>
             <p><?= t('Zurzeit stehen keine Termine an.') ?></p>
         <?php } else { ?>
             <?php
-            /* Derselbe Aufbau wie in der gezeichneten Listenansicht:
-               einen Monat zurück, dann alles Kommende. Vergangenes ist
-               abgeblendet, dazwischen steht die Heute-Marke — aber nur,
-               wenn es überhaupt etwas Vergangenes gibt. */
             $heuteTag = date('Y-m-d');
             $heuteGesetzt = false;
             $gabVergangenes = false;
@@ -136,7 +138,7 @@ $spanne = function (array $t) use ($monatsnamen) {
             ?>
             <ol class="bdp-kal__liste">
                 <?php foreach ($kommend as $t) {
-                    $stufe = Stufen::eine($t['stufe']);
+                    $stufe = Kategorien::eine($t['stufe']);
                     $vorbei = substr($t['ende'], 0, 10) < $heuteTag;
 
                     if (!$vorbei && $gabVergangenes && !$heuteGesetzt) {
@@ -168,15 +170,9 @@ $spanne = function (array $t) use ($monatsnamen) {
         <?php } ?>
     </div>
 
-    <?php if ($zeigeAbo) { ?>
+    <?php if ($zeigeAbo && $erstesAbo !== null) { ?>
         <p class="bdp-kal__abo">
-            <?php
-            /* Ohne JavaScript bleibt es ein Link auf die Datei — der
-               Kalender lässt sich dann herunterladen und von Hand
-               eintragen. Mit JavaScript fängt der Dialog den Klick ab
-               und bietet die drei Wege an. */
-            ?>
-            <a class="btn btn--linie" href="<?= h($icalUrl) ?>" data-kal-abo>
+            <a class="btn btn--linie" href="<?= h($erstesAbo['icalUrl']) ?>" data-kal-abo>
                 <?= t('Kalender abonnieren') ?>
             </a>
             <span class="bdp-kal__abo-hinweis">
@@ -184,30 +180,35 @@ $spanne = function (array $t) use ($monatsnamen) {
             </span>
         </p>
 
-        <?php
-        /* Der Abo-Dialog.
-
-           Alle drei Wege zeigen auf dieselbe Datei; es gibt keine
-           zweite Datenhaltung je Anbieter. Google bekommt die Adresse
-           als Parameter und holt sie danach selbst ab, webcal:// ist
-           derselbe Abruf mit anderem Schema, und die dritte Zeile ist
-           schlicht die Adresse zum Kopieren.
-
-           Ein echtes <dialog>: Escape, Fokusfalle und Inertheit des
-           Hintergrunds bringt der Browser mit ✅ WCAG 2.1.2 */
-        ?>
         <dialog class="bdp-kal__abofenster" data-kal-abofenster
                 aria-labelledby="abo-titel-<?= (int) $bID ?>">
             <h3 class="bdp-kal__abofenster-titel" id="abo-titel-<?= (int) $bID ?>">
-                <?= t('Stammeskalender abonnieren') ?>
+                <?= t('Kalender abonnieren') ?>
             </h3>
             <p class="bdp-kal__abofenster-text">
                 <?= t('Such dir aus, womit du deine Termine verwaltest. Der Kalender bleibt danach aktuell, ohne dass du etwas tun musst.') ?>
             </p>
 
+            <?php if (count($aboListe) > 1) { ?>
+                <div class="bdp-kal__abowahl" role="group" aria-label="<?= t('Kalender-Abo wählen') ?>">
+                    <?php foreach ($aboListe as $idx => $abo) { ?>
+                        <button type="button"
+                                class="bdp-kal__abowahl-knopf"
+                                data-kal-abowahl
+                                data-ical="<?= h($abo['icalUrl']) ?>"
+                                data-webcal="<?= h($abo['webcalUrl']) ?>"
+                                data-google="<?= h($abo['googleUrl']) ?>"
+                                aria-pressed="<?= $idx === 0 ? 'true' : 'false' ?>">
+                            <?= h($abo['titel']) ?>
+                        </button>
+                    <?php } ?>
+                </div>
+            <?php } ?>
+
             <ul class="bdp-kal__abowege">
                 <li>
-                    <a class="bdp-kal__aboweg" href="<?= h($googleUrl) ?>" rel="noopener external" target="_blank">
+                    <a class="bdp-kal__aboweg" href="<?= h($erstesAbo['googleUrl']) ?>"
+                       data-kal-abogoogle rel="noopener external" target="_blank">
                         <span class="bdp-kal__aboweg-name"><?= t('Google Kalender') ?></span>
                         <span class="bdp-kal__aboweg-text">
                             <?= t('Öffnet Google Kalender und fragt dort nach, ob du den Kalender hinzufügen willst.') ?>
@@ -215,7 +216,7 @@ $spanne = function (array $t) use ($monatsnamen) {
                     </a>
                 </li>
                 <li>
-                    <a class="bdp-kal__aboweg" href="<?= h($webcalUrl) ?>">
+                    <a class="bdp-kal__aboweg" href="<?= h($erstesAbo['webcalUrl']) ?>" data-kal-abowebcal>
                         <span class="bdp-kal__aboweg-name"><?= t('Apple Kalender') ?></span>
                         <span class="bdp-kal__aboweg-text">
                             <?= t('Auf iPhone, iPad und Mac öffnet sich die Kalender-App und fragt nach dem Abo. Outlook versteht diesen Weg auch.') ?>
@@ -229,14 +230,14 @@ $spanne = function (array $t) use ($monatsnamen) {
                             <?= t('Diese Adresse in deinem Kalenderprogramm als Abo eintragen — in Outlook unter „Kalender aus dem Internet abonnieren“.') ?>
                         </span>
                         <span class="bdp-kal__abofeld">
-                            <input type="text" readonly value="<?= h($icalUrl) ?>"
+                            <input type="text" readonly value="<?= h($erstesAbo['icalUrl']) ?>"
                                    data-kal-aboadresse
                                    aria-label="<?= t('Adresse des Kalenders') ?>">
                             <button type="button" class="btn btn--klein" data-kal-abokopieren>
                                 <?= t('Kopieren') ?>
                             </button>
                         </span>
-                        <a class="pfeil-link" href="<?= h($icalUrl) ?>" download>
+                        <a class="pfeil-link" href="<?= h($erstesAbo['icalUrl']) ?>" data-kal-abodownload download>
                             <?= t('Oder die Datei herunterladen') ?>
                         </a>
                     </div>

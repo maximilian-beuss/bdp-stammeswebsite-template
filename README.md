@@ -21,11 +21,15 @@ Theme und Redaktionswerkzeuge für BdP-Stammeswebsites auf Basis von [Concrete C
   - Kopfzeile, Seitenkopf, Hero, Abschnitt, Bild, Video (inkl. Plyr), Kacheln, Eckdaten, Dateien, Glossar, Galerie, Kalender, Karte, Einwilligung, Konto (mit dynamischem GiroCode), Aufnahmeantrag, Kämmerei, Telefonnummern (Cloudflare Turnstile), Fußzeile
 - **Dashboard-Seiten** unter `Dashboard → einfachBdP`
   - **Stamm:** Stammesname, Ort, Logo und Topbar-Links pflegen
-  - **Termine:** Stammeskalender, Feiertage & Schulferien (Bundesland konfigurierbar)
+  - **Termine:** Stammeskalender (inkl. Entwürfen), Feiertage & Schulferien (Bundesland konfigurierbar)
   - **Jahresplanung:** Termine eines Jahres per Drag-and-Drop planen
+  - **Kategorien & ICS-Abos:** Eigene Kalenderkategorien mit Farben, Standard-ICS-Auswahl sowie öffentliche und token-geschützte ICS-Feeds verwalten
+  - **CalDAV-Zugänge:** App-Passwörter (Lesen/Schreiben je Kategorie) für Apple Kalender, Thunderbird, DAVx⁵ & Co. inklusive Serverdiagnose
 - **Endpunkte**
-  - `/kalender/termine.ics` — iCal-Abo für Kalender-Apps
-  - `/kalender/daten` — JSON-API für die Kalenderansichten
+  - `/kalender/termine.ics` — Standard-iCal-Abo für Kalender-Apps
+  - `/kalender/abo/{kennung}.ics` — eigene öffentliche oder token-geschützte iCal-Abos
+  - `/kalender/daten` — blockgebundene JSON-API für die Kalenderansichten
+  - `/.well-known/caldav`, `/caldav/` — Lese-/Schreib-CalDAV-Server für Kalender-Apps
   - `/telefon/konfig`, `/telefon/pruefen`, `/telefon/nummern` — serverseitig geprüfte Telefonnummern-Freigabe via Cloudflare Turnstile
 
 ---

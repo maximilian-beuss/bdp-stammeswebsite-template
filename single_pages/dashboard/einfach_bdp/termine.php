@@ -31,6 +31,7 @@ $tagBis = $wert('endeTag', substr($wert('ende'), 0, 10));
 $zeitVon = $wert('beginnZeit', substr($wert('beginn'), 11, 5));
 $zeitBis = $wert('endeZeit', substr($wert('ende'), 11, 5));
 $istGanz = is_array($bearbeiten) ? !empty($bearbeiten['ganztaegig']) : true;
+$istEntwurf = is_array($bearbeiten) ? !empty($bearbeiten['entwurf']) : false;
 $terminID = (int) $wert('terminID', '0');
 
 $monate = ['', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -42,6 +43,7 @@ $kurz = function ($datetime) use ($monate) {
 ?>
 
 <div class="ccm-dashboard-content-full">
+    <?php \Concrete\Core\View\View::element('dashboard_navigation', ['aktiv' => 'termine'], 'einfach_bdp'); ?>
     <div class="row">
 
         <?php /* ---------- Formular ---------- */ ?>
@@ -90,7 +92,7 @@ $kurz = function ($datetime) use ($monate) {
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label"><?= t('Stufe') ?></label>
+                    <label class="form-label"><?= t('Kategorie') ?></label>
                     <select class="form-select" name="stufe">
                         <?php foreach ($stufen as $handle => $s) { ?>
                             <option value="<?= h($handle) ?>"<?= $wert('stufe', 'alle') === $handle ? ' selected' : '' ?>>
@@ -113,6 +115,16 @@ $kurz = function ($datetime) use ($monate) {
                 <div class="form-group">
                     <label class="form-label"><?= t('Link') ?></label>
                     <input type="url" class="form-control" name="link" maxlength="512" value="<?= h($wert('link')) ?>">
+                </div>
+
+                <div class="form-group">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="entwurf" name="entwurf" value="1"
+                               <?= $istEntwurf ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="entwurf">
+                            <?= t('Als Entwurf speichern (nicht öffentlich / nicht im Standard-Abo)') ?>
+                        </label>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary">
@@ -235,13 +247,13 @@ $kurz = function ($datetime) use ($monate) {
                     <tr>
                         <th><?= t('Wann') ?></th>
                         <th><?= t('Was') ?></th>
-                        <th><?= t('Stufe') ?></th>
+                        <th><?= t('Kategorie') ?></th>
                         <th></th>
                     </tr>
                     </thead>
                     <tbody>
                     <?php foreach ($termine as $t) {
-                        $s = isset($stufen[$t['stufe']]) ? $stufen[$t['stufe']] : $stufen['alle'];
+                        $s = \EinfachBdP\Kalender\Kategorien::eine($t['stufe']);
                         $mehrtaegig = substr($t['beginn'], 0, 10) !== substr($t['ende'], 0, 10);
                         ?>
                         <tr>
@@ -253,7 +265,12 @@ $kurz = function ($datetime) use ($monate) {
                                     <br><span class="text-muted small"><?= h(substr($t['beginn'], 11, 5)) ?> Uhr</span>
                                 <?php } ?>
                             </td>
-                            <td><?= h($t['titel']) ?></td>
+                            <td>
+                                <?= h($t['titel']) ?>
+                                <?php if (!empty($t['entwurf'])) { ?>
+                                    <span class="badge bg-warning text-dark ms-1"><?= t('Entwurf') ?></span>
+                                <?php } ?>
+                            </td>
                             <td>
                                 <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:<?= h($s['farbe']) ?>"></span>
                                 <?= h($s['kurz']) ?>

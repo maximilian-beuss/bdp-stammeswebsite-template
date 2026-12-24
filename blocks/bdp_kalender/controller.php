@@ -6,29 +6,22 @@ defined('C5_EXECUTE') or die('Access Denied.');
 
 use Concrete\Core\Block\BlockController;
 use Concrete\Core\Support\Facade\Url;
+use EinfachBdP\Kalender\Feeds;
+use EinfachBdP\Kalender\Kategorien;
 use EinfachBdP\Kalender\Speicher;
-use EinfachBdP\Kalender\Stufen;
 
 /**
  * Der Stammeskalender.
  *
- * Die Termine liegen nicht im Block, sondern in einer eigenen Tabelle
- * und werden im Dashboard unter “einfachBdP -> Termine” gepflegt. Der
- * Block bestimmt nur, wie sie dargestellt werden. Deshalb kann man
- * denselben Kalender auf mehreren Seiten unterschiedlich zeigen —
- * etwa auf der Startseite als kurze Liste und unter „Termine“ als
- * Monatsraster — ohne die Termine doppelt zu pflegen.
- *
- * Die Ansichten baut kalender.js aus dem JSON von /kalender/daten.
- * Serverseitig kommt eine vollständige Terminliste mit, damit die
- * Seite ohne JavaScript nicht leer ist ✅ und damit Suchmaschinen
- * die Termine finden.
+ * Der Block bestimmt verbindlich (serverseitig), welche Kategorien
+ * auf dieser Seite öffentlich sichtbar sind und welche ICS-Abos im
+ * Abo-Dialog angeboten werden.
  */
 class Controller extends BlockController
 {
     protected $btTable = 'btBdPKalender';
-    protected $btInterfaceWidth = 640;
-    protected $btInterfaceHeight = 520;
+    protected $btInterfaceWidth = 680;
+    protected $btInterfaceHeight = 640;
     protected $btCacheBlockRecord = true;
     protected $btCacheBlockOutput = false;
     protected $btDefaultSet = 'einfach_bdp';
@@ -40,78 +33,113 @@ class Controller extends BlockController
 
     public function getBlockTypeDescription()
     {
-        return t('Stammeskalender mit Monats-, Halbjahres-, Jahres- und Listenansicht, Stufenfarben und iCal-Abo.');
+        return t('Stammeskalender mit Monats-, Halbjahres-, Jahres- und Listenansicht, eigenen Kategorien und wählbaren ICS-Abos.');
     }
 
     public function add()
     {
+        $katalog = Kategorien::katalog();
         $this->set('ansicht', 'monat');
         $this->set('stufen', '');
+        $this->set('aboFeeds', 'standard');
         $this->set('zeigeFrei', 1);
         $this->set('zeigeAbo', 1);
         $this->set('zeigeUmschalter', 1);
         $this->set('sechseckAktiviert', 0);
-        $this->set('stufenKatalog', Stufen::katalog());
+        $this->set('stufenKatalog', $katalog);
+        $this->set('gewaehlteStufen', array_keys($katalog));
+        $this->set('oeffentlicheFeeds', Feeds::oeffentliche());
+        $this->set('gewaehlteFeeds', ['standard']);
     }
 
     public function edit()
     {
-        $this->set('stufenKatalog', Stufen::katalog());
-        $this->set('gewaehlteStufen', $this->stufenAlsListe());
+        $this->set('stufenKatalog', Kategorien::katalog());
+        $this->set('gewaehlteStufen', Kategorien::blockHandles($this->stufen ?? ''));
+        $this->set('oeffentlicheFeeds', Feeds::oeffentliche());
+        $this->set('gewaehlteFeeds', $this->feedsAlsListe());
         $this->set('sechseckAktiviert', (int) $this->sechseckAktiviert);
     }
 
-    protected function stufenAlsListe()
+    protected function feedsAlsListe()
     {
-        $roh = trim((string) $this->stufen);
+        $roh = trim((string) ($this->aboFeeds ?? ''));
+        if ($roh === '__keine__') {
+            return [];
+        }
+        if ($roh === '') {
+            return ['standard'];
+        }
 
-        return $roh === '' ? [] : array_values(array_filter(explode(',', $roh)));
+        return array_values(array_filter(array_map('trim', explode(',', $roh)), static function ($s) {
+            return $s !== '';
+        }));
     }
 
     public function view()
     {
-        $stufen = $this->stufenAlsListe();
+        $katalog = Kategorien::katalog();
+        $gewaehlteStufen = Kategorien::blockHandles($this->stufen ?? '');
+        $sichtbarerKatalog = array_intersect_key($katalog, array_flip($gewaehlteStufen));
 
-        // Ein Jahr zurück und zwei nach vorn: deckt jede Ansicht ab,
-        // ohne beim Blättern nachladen zu müssen.
         $von = date('Y-01-01', strtotime('-1 year'));
         $bis = date('Y-12-31', strtotime('+1 year'));
 
-        $termine = Speicher::zeitraum($von, $bis, $stufen);
+        // leerHeisstAlle = false: wenn der Admin nichts angekreuzt hat,
+        // bleibt der Block leer und zeigt keine fremden Kategorien.
+        $termine = Speicher::zeitraum($von, $bis, $gewaehlteStufen, false, false);
 
-        $ical = (string) Url::to('/kalender/termine.ics');
+        $aboListe = $this->baueAboListe();
+        $basisIcal = count($aboListe) > 0 ? $aboListe[0]['icalUrl'] : (string) Url::to('/kalender/termine.ics');
 
         $this->set('termine', $termine);
         $this->set('kommend', $this->kommende($termine));
-        $this->set('stufenKatalog', Stufen::katalog());
-        $this->set('gewaehlteStufen', $stufen);
-        $this->set('datenUrl', (string) Url::to('/kalender/daten'));
-        $this->set('icalUrl', $ical);
+        $this->set('stufenKatalog', $sichtbarerKatalog);
+        $this->set('gewaehlteStufen', $gewaehlteStufen);
+        $this->set('datenUrl', (string) Url::to('/kalender/daten') . '?bID=' . (int) $this->bID);
+        $this->set('icalUrl', $basisIcal);
+        $this->set('aboListe', $aboListe);
         $this->set('sechseckAktiviert', (int) $this->sechseckAktiviert);
-
-        /*
-           Die drei Abo-Wege zeigen alle auf denselben Feed.
-
-           Google braucht die Adresse als Parameter cid; es holt den
-           Feed danach selbst und in eigenem Takt ab.
-
-           webcal:// ist kein eigenes Protokoll, sondern derselbe
-           HTTP-Abruf mit anderem Schema — Apple Kalender und Outlook
-           nehmen es als Signal „das ist ein Abo, kein Download“. Nur
-           der Schemateil wird ersetzt, der Rest der Adresse bleibt.
-        */
-        $this->set('googleUrl',
-            'https://calendar.google.com/calendar/r?cid=' . rawurlencode($ical));
-        $this->set('webcalUrl', preg_replace('#^https?://#i', 'webcal://', $ical));
     }
 
-    /**
-     * Termine für die Ausgabe ohne JavaScript.
-     *
-     * Derselbe Zeitraum wie in der Listenansicht: einen Monat zurück
-     * und alles, was kommt. Wer ohne JavaScript liest, soll dasselbe
-     * sehen wie alle anderen.
-     */
+    protected function baueAboListe()
+    {
+        $gewaehlt = $this->feedsAlsListe();
+        if (count($gewaehlt) === 0) {
+            return [];
+        }
+
+        $oeffentlichNachSlug = [];
+        foreach (Feeds::oeffentliche() as $f) {
+            $oeffentlichNachSlug[(string) $f['slug']] = $f;
+        }
+
+        $liste = [];
+        foreach ($gewaehlt as $schluessel) {
+            if ($schluessel === 'standard') {
+                $url = (string) Url::to('/kalender/termine.ics');
+                $liste[] = $this->aboEintrag('standard', t('Stammeskalender (Standard-Abo)'), $url);
+            } elseif (isset($oeffentlichNachSlug[$schluessel])) {
+                $f = $oeffentlichNachSlug[$schluessel];
+                $url = Feeds::url($f);
+                $liste[] = $this->aboEintrag($schluessel, (string) $f['titel'], $url);
+            }
+        }
+
+        return $liste;
+    }
+
+    protected function aboEintrag($key, $titel, $icalUrl)
+    {
+        return [
+            'key' => $key,
+            'titel' => $titel,
+            'icalUrl' => $icalUrl,
+            'webcalUrl' => preg_replace('#^https?://#i', 'webcal://', $icalUrl),
+            'googleUrl' => 'https://calendar.google.com/calendar/r?cid=' . rawurlencode($icalUrl),
+        ];
+    }
+
     protected function kommende(array $termine)
     {
         $grenze = date('Y-m-d', strtotime('-1 month'));
@@ -130,20 +158,35 @@ class Controller extends BlockController
     {
         $stufen = [];
         foreach ((array) ($daten['stufen'] ?? []) as $s) {
-            if (Stufen::gibt($s)) {
+            $s = (string) $s;
+            if (Kategorien::gibt($s) && !in_array($s, $stufen, true)) {
                 $stufen[] = $s;
             }
         }
 
-        // Alle vier gewählt heißt dasselbe wie keine Einschränkung.
-        if (count($stufen) === count(Stufen::katalog())) {
-            $stufen = [];
+        // Bewusst NIE zu '' zusammenfallen lassen, damit neu angelegte
+        // Kategorien verborgen bleiben, bis sie hier explizit aktiviert werden.
+        $stufenWert = count($stufen) > 0 ? implode(',', $stufen) : '__keine__';
+
+        $erlaubteFeedSlugs = ['standard' => true];
+        foreach (Feeds::oeffentliche() as $f) {
+            $erlaubteFeedSlugs[(string) $f['slug']] = true;
         }
+
+        $feeds = [];
+        foreach ((array) ($daten['aboFeeds'] ?? []) as $slug) {
+            $slug = (string) $slug;
+            if (isset($erlaubteFeedSlugs[$slug]) && !in_array($slug, $feeds, true)) {
+                $feeds[] = $slug;
+            }
+        }
+        $feedsWert = count($feeds) > 0 ? implode(',', $feeds) : '__keine__';
 
         parent::save([
             'ansicht' => in_array($daten['ansicht'] ?? '', ['monat', 'halbjahr', 'jahr', 'liste'], true)
                 ? $daten['ansicht'] : 'monat',
-            'stufen' => implode(',', $stufen),
+            'stufen' => $stufenWert,
+            'aboFeeds' => $feedsWert,
             'zeigeFrei' => empty($daten['zeigeFrei']) ? 0 : 1,
             'zeigeAbo' => empty($daten['zeigeAbo']) ? 0 : 1,
             'zeigeUmschalter' => empty($daten['zeigeUmschalter']) ? 0 : 1,

@@ -128,7 +128,7 @@ class Werkzeug
     {
         $stack = \Concrete\Core\Page\Stack\Stack::getByName('Kopfzeile');
         if (is_object($stack) && !$stack->isError()) {
-            foreach ($stack->getBlocks('Stacks') as $bl) {
+            foreach ($stack->getBlocks(STACKS_AREA_NAME) as $bl) {
                 if ($bl->getBlockTypeHandle() === 'bdp_kopfzeile') {
                     $ctrl = $bl->getController();
                     $url = self::bildUrl((int) ($ctrl->logoDateifID ?? 0));

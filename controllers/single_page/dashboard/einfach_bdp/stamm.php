@@ -72,7 +72,7 @@ class Stamm extends DashboardPageController
             return null;
         }
 
-        foreach ($stack->getBlocks('Stacks') as $bl) {
+        foreach ($stack->getBlocks(STACKS_AREA_NAME) as $bl) {
             if ($bl->getBlockTypeHandle() === 'bdp_kopfzeile') {
                 return $bl;
             }
