@@ -1,0 +1,46 @@
+name: Release-Zip
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag und pkgVersion müssen übereinstimmen
+        run: |
+          PKG=$(sed -nE "s/.*\\\$pkgVersion = '([^']+)'.*/\1/p" controller.php)
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ -z "$PKG" ] || [ "$PKG" != "$TAG" ]; then
+            echo "::error::Tag ($TAG) ist nicht gleich pkgVersion ($PKG) in controller.php"
+            exit 1
+          fi
+          echo "VERSION=$PKG" >> "$GITHUB_ENV"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: PHP-Syntax prüfen
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 \
+            | xargs -0 -n1 php -l > lint.log 2>&1 || { grep -v '^No syntax errors' lint.log; exit 1; }
+
+      - name: Zip bauen
+        run: |
+          git archive --format=zip --prefix=einfach_bdp/ \
+            -o "einfach_bdp-${VERSION}.zip" HEAD
+          unzip -l "einfach_bdp-${VERSION}.zip" | tail -n +1 | head -30
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "einfach_bdp-${VERSION}.zip" \
+            --title "einfachBdP ${VERSION}" --generate-notes

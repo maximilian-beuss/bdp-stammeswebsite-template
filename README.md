@@ -76,6 +76,16 @@ Unter **Seiten & Themes → Themes** das Theme **einfachBdP** aktivieren.
 
 ---
 
+## Update
+
+1. `$pkgVersion` in `controller.php` erhöhen, committen, Tag setzen und pushen: `git tag v2.0.2 && git push origin main v2.0.2`. Die GitHub Action baut daraus `einfach_bdp-<version>.zip` als Release.
+2. Zip aus dem Release laden und in `packages/` der Concrete-Installation entpacken (ergibt `packages/einfach_bdp/`).
+3. **Dashboard → Concrete erweitern → Add-Ons aktualisieren** → bei einfachBdP auf **Update abschließen** klicken. Alternativ per Konsole: `concrete/bin/concrete5 c5:package:update einfach_bdp`.
+
+> Vorher Datenbank und Dateien sichern. Das Update erscheint nur, wenn die Version höher ist als die installierte.
+
+---
+
 ## Lizenz
 
 MIT-Lizenz — siehe [LICENSE](LICENSE).
