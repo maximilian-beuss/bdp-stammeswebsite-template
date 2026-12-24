@@ -11,6 +11,11 @@
         <field name="bdpZiel" type="C" size="255">
             <DEFAULT value="https://www.pfadfinden.de/"/>
         </field>
+        <!-- Datei-ID aus dem Concrete-Dateimanager; 0 = Logo aus der Kopfzeile bzw. BdP-Lilie -->
+        <field name="logoDateifID" type="I" size="10">
+            <UNSIGNED/>
+            <DEFAULT value="0"/>
+        </field>
         <field name="adresseTitel" type="C" size="160">
             <DEFAULT value=""/>
         </field>

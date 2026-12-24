@@ -5,6 +5,7 @@ namespace Concrete\Package\EinfachBdp\Block\BdPFuss;
 defined('C5_EXECUTE') or die('Access Denied.');
 
 use Concrete\Core\Block\BlockController;
+use Concrete\Core\Page\Page;
 use EinfachBdP\Platzhalter;
 use EinfachBdP\Werkzeug;
 
@@ -45,6 +46,8 @@ class Controller extends BlockController
     {
         $this->set('stammZiel', '/');
         $this->set('bdpZiel', 'https://www.pfadfinden.de/');
+        $this->set('logoDateifID', 0);
+        $this->set('bildDatei', null);
         $this->set('adresseTitel', 'Stammesheim');
         $this->set('adresseZeilen', "Musterstraße 1\n12345 Musterort");
         $this->set('anmelden', 1);
@@ -55,6 +58,7 @@ class Controller extends BlockController
 
     public function edit()
     {
+        $this->set('bildDatei', Werkzeug::datei($this->logoDateifID));
         $this->set('kontakteListe', Werkzeug::liste($this->kontakte));
         $this->set('rechtsListe', Werkzeug::liste($this->rechtslinks));
     }
@@ -93,6 +97,16 @@ class Controller extends BlockController
             }
         }
 
+        $seite = Page::getCurrentPage();
+        $theme = is_object($seite) && !$seite->isError() ? $seite->getCollectionThemeObject() : null;
+        $themePfad = is_object($theme) ? $theme->getThemeURL() : DIR_REL . '/packages/einfach_bdp/themes/einfach_bdp';
+        $fallbackLogo = $themePfad . '/images/bdp-klilie-blau-gelb.svg';
+        $stammLogoUrl = Werkzeug::bildUrl((int) $this->logoDateifID);
+        if ($stammLogoUrl === '') {
+            $stammLogoUrl = Werkzeug::stammeslogoUrl($fallbackLogo);
+        }
+
+        $this->set('stammLogoUrl', $stammLogoUrl);
         $this->set('kontakteListe', $kontakte);
         $this->set('rechtsListe', $rechts);
         $this->set('adressZeilen', $zeilen);
@@ -104,6 +118,7 @@ class Controller extends BlockController
         parent::save([
             'stammZiel' => trim((string) ($daten['stammZiel'] ?? '/')),
             'bdpZiel' => trim((string) ($daten['bdpZiel'] ?? '')),
+            'logoDateifID' => max(0, (int) ($daten['logoDateifID'] ?? 0)),
             'adresseTitel' => trim((string) ($daten['adresseTitel'] ?? '')),
             'adresseZeilen' => trim((string) ($daten['adresseZeilen'] ?? '')),
             'kontakte' => Werkzeug::listeSpeichern($daten['kontakte'] ?? [], ['text', 'ziel']),

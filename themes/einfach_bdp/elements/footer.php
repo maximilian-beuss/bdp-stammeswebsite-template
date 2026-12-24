@@ -58,9 +58,10 @@ $fussGefuellt = $fussBereich->getTotalBlocksInArea($c) > 0;
           <div class="bdp-fuss__raster">
 
             <p class="bdp-fuss__marken">
+              <?php $fussLogoUrl = \EinfachBdP\Werkzeug::stammeslogoUrl($themePfad . '/images/bdp-klilie-blau-gelb.svg'); ?>
               <a class="bdp-fuss__marke" href="<?= View::url('/') ?>">
                 <img class="bdp-fuss__marke-stamm"
-                     src="<?= $themePfad ?>/images/bdp-klilie-blau-gelb.svg"
+                     src="<?= h($fussLogoUrl) ?>"
                      alt="BdP-Logo, zur Startseite"
                      width="33" height="38">
               </a>

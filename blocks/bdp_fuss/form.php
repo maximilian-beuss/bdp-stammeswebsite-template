@@ -6,10 +6,12 @@ use EinfachBdP\Maske;
 use EinfachBdP\Werkzeug;
 
 $form = Application::getFacadeApplication()->make('helper/form');
+$dateiWaehler = Application::getFacadeApplication()->make('helper/concrete/asset_library');
 Maske::assets();
 
 /** @var array $kontakteListe */
 /** @var array $rechtsListe */
+/** @var mixed $bildDatei */
 $kontakteListe = isset($kontakteListe) ? $kontakteListe : [];
 $rechtsListe = isset($rechtsListe) ? $rechtsListe : [];
 
@@ -78,6 +80,11 @@ $rechtsZeile = function ($i, array $r = []) {
 ?>
 
 <h5><?= t('Marken') ?></h5>
+<div class="form-group">
+    <?= $form->label('logoDateifID', t('Stammeslogo (optional)')) ?>
+    <?= $dateiWaehler->image('logoDateifID', 'logoDateifID', t('Logo wählen oder hochladen'), isset($bildDatei) ? $bildDatei : null) ?>
+    <p class="text-muted small mb-0"><?= t('Optionales eigenes Logo für die dunkle Fußzeile (z. B. helle/gelbe Variante). Leer lassen, um das Stammeslogo aus der Kopfzeile bzw. die BdP-Lilie zu verwenden.') ?></p>
+</div>
 <div class="row">
     <div class="col-md-6 form-group">
         <?= $form->label('stammZiel', t('Stammeslogo führt zu')) ?>

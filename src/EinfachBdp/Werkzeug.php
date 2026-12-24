@@ -121,6 +121,29 @@ class Werkzeug
     }
 
     /**
+     * Gibt die URL des hochgeladenen Stammeslogos aus dem globalen Bereich
+     * „Kopfzeile“ zurück — oder $fallback, falls kein eigenes Logo gewählt ist.
+     */
+    public static function stammeslogoUrl($fallback = '')
+    {
+        $stack = \Concrete\Core\Page\Stack\Stack::getByName('Kopfzeile');
+        if (is_object($stack) && !$stack->isError()) {
+            foreach ($stack->getBlocks('Stacks') as $bl) {
+                if ($bl->getBlockTypeHandle() === 'bdp_kopfzeile') {
+                    $ctrl = $bl->getController();
+                    $url = self::bildUrl((int) ($ctrl->logoDateifID ?? 0));
+                    if ($url !== '') {
+                        return $url;
+                    }
+                    break;
+                }
+            }
+        }
+
+        return (string) $fallback;
+    }
+
+    /**
      * Datei-Objekt zur ID, oder null. Für Blöcke, die neben der URL auch
      * Maße oder den Titel brauchen.
      */

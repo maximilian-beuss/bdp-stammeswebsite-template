@@ -11,6 +11,7 @@ use Concrete\Core\Support\Facade\Application;
  * @var string $schlussText
  * @var string $stammZiel
  * @var string $bdpZiel
+ * @var string $stammLogoUrl
  * @var int    $anmelden
  */
 
@@ -18,9 +19,10 @@ $app = Application::getFacadeApplication();
 $navHelfer = $app->make('helper/navigation');
 
 /*
-   Die beiden Marken liegen im Theme und nicht im Dateimanager: Sie
-   gehören zum Erscheinungsbild, nicht zum Inhalt, und dürfen deshalb
-   auch nicht redaktionell austauschbar sein ✅ CD.
+   Die BdP-Wortbildmarke liegt fest im Theme, weil sie zum
+   Verbandserscheinungsbild gehört ✅ CD. Das Stammeslogo kommt
+   aus dem Dateimanager (eigenes Fußzeilen-Logo, sonst aus der
+   Kopfzeile) und fällt sonst auf die BdP-Lilie zurück.
 
    Der Pfad kommt vom Theme der aktuellen Seite, nicht fest verdrahtet —
    sonst bräche der Block bei einem Themewechsel.
@@ -54,7 +56,7 @@ $ikon = function ($name) {
     <p class="bdp-fuss__marken">
         <a class="bdp-fuss__marke" href="<?= h(\EinfachBdP\Werkzeug::link($stammZiel)) ?>">
             <img class="bdp-fuss__marke-stamm"
-                 src="<?= $themePfad ?>/images/bdp-klilie-blau-gelb.svg"
+                 src="<?= h(!empty($stammLogoUrl) ? $stammLogoUrl : $themePfad . '/images/bdp-klilie-blau-gelb.svg') ?>"
                  alt="Stammeslogo, zur Startseite"
                  width="33" height="38">
         </a>

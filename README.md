@@ -1,3 +1,5 @@
+![einfachBdP — Stammeswebsite-Template für BdP-Ortsgruppen](docs/social-preview.png)
+
 # einfachBdP — Concrete CMS 9 Paket & Theme für BdP-Ortsgruppen
 
 Theme und Redaktionswerkzeuge für BdP-Stammeswebsites auf Basis von [Concrete CMS 9](https://www.concretecms.org/).
@@ -35,7 +37,7 @@ Theme und Redaktionswerkzeuge für BdP-Stammeswebsites auf Basis von [Concrete C
 
 ---
 
-## Installation (in 3 Schritten)
+## Installation
 
 **1. In den `packages/`-Ordner deiner Concrete-CMS-Installation klonen**
 
