@@ -7,35 +7,20 @@ defined('C5_EXECUTE') or die('Access Denied.');
 use Concrete\Core\Block\BlockController;
 use Concrete\Core\Page\Page;
 use Concrete\Core\Page\PageList;
+use Concrete\Package\EinfachBdp\Block\BdPAbschnitt\Controller as AbschnittController;
+use EinfachBdP\Platzhalter;
 use EinfachBdP\Werkzeug;
 
 /**
- * Kacheln mit Bild, Titel, Text und Ziel.
- *
- * Zwei Quellen, und die Wahl dazwischen ist der eigentliche Punkt:
- *
- *   Unterseiten  Die Kacheln entstehen aus den Kindseiten. Legt jemand
- *                eine neue Sippe an, steht sie sofort auf der
- *                Übersicht — niemand muss daran denken, sie zusätzlich
- *                zu verlinken. So war es bisher fest im Seitentemplate
- *                verdrahtet.
- *
- *   Manuell      Frei zusammengestellte Kacheln, die auch auf fremde
- *                Seiten zeigen dürfen. Für Wegweiser wie unten auf
- *                „Mitmachen“ oder „Aktionen“.
- *
- * Vorher konnte man nur das eine haben, und zwar nur durch Anfassen
- * einer PHP-Datei.
+ * Kacheln mit Bild, Titel, Text, Ziel sowie optionaler Sektions-
+ * überschrift, Fläche, Ikon und Seitenrahmen.
  */
 class Controller extends BlockController
 {
     protected $btTable = 'btBdPKacheln';
     protected $btInterfaceWidth = 780;
-    protected $btInterfaceHeight = 620;
+    protected $btInterfaceHeight = 680;
     protected $btCacheBlockRecord = true;
-    // Nicht zwischenspeichern: Bei Quelle „Unterseiten“ hinge die
-    // Ausgabe sonst an dem Stand, den der Seitenbaum beim ersten
-    // Aufruf hatte.
     protected $btCacheBlockOutput = false;
     protected $btDefaultSet = 'einfach_bdp';
 
@@ -46,11 +31,21 @@ class Controller extends BlockController
 
     public function getBlockTypeDescription()
     {
-        return t('Kacheln mit Bild, Titel und Text. Entweder automatisch aus den Unterseiten oder frei zusammengestellt.');
+        return t('Kacheln mit Bild, Titel und Text. Optional mit Überschrift und Fläche — automatisch aus Unterseiten/Berichten oder frei zusammengestellt.');
     }
 
     public function add()
     {
+        $seite = Page::getCurrentPage();
+        $istStart = is_object($seite) && !$seite->isError() && $seite->isHomePage();
+
+        $this->set('ueberschrift', '');
+        $this->set('ebene', 'h2');
+        $this->set('strich', 1);
+        $this->set('einleitung', '');
+        $this->set('flaeche', 'weiss');
+        $this->set('ikon', '');
+        $this->set('rahmen', $istStart ? 1 : 0);
         $this->set('quelle', 'unterseiten');
         $this->set('elternID', 0);
         $this->set('spalten', 'auto');
@@ -58,15 +53,21 @@ class Controller extends BlockController
         $this->set('zeigeText', 1);
         $this->set('knopfText', 'Mehr erfahren');
         $this->set('kachelListe', []);
+        $this->set('ikonGruppen', AbschnittController::IKONS);
     }
 
     public function edit()
     {
         $this->set('kachelListe', Werkzeug::liste($this->kacheln));
+        $this->set('ikonGruppen', AbschnittController::IKONS);
+        $this->set('strich', $this->strich === null ? 1 : (int) $this->strich);
+        $this->set('rahmen', (int) ($this->rahmen ?? 0));
     }
 
     public function view()
     {
+        $seite = Page::getCurrentPage();
+
         if ($this->quelle === 'manuell') {
             $liste = $this->ausListe();
         } elseif ($this->quelle === 'berichte') {
@@ -75,12 +76,22 @@ class Controller extends BlockController
             $liste = $this->ausUnterseiten();
         }
 
+        $themeObj = is_object($seite) && !$seite->isError() ? $seite->getCollectionThemeObject() : null;
+        $themePfad = is_object($themeObj) ? $themeObj->getThemeURL() : DIR_REL . '/packages/einfach_bdp/themes/einfach_bdp';
+        $ikon = (string) ($this->ikon ?? '');
+
+        $this->set('ueberschriftText', Platzhalter::ersetze((string) ($this->ueberschrift ?? ''), $seite));
+        $this->set('ebene', in_array($this->ebene ?? '', ['h2', 'h3', 'keine'], true) ? $this->ebene : 'h2');
+        $this->set('strich', $this->strich === null ? 1 : (int) $this->strich);
+        $this->set('einleitungText', trim((string) ($this->einleitung ?? '')));
+        $this->set('flaeche', (string) ($this->flaeche ?? 'weiss'));
+        $this->set('rahmen', (int) ($this->rahmen ?? 0));
+        $this->set('ikonUrl', isset(AbschnittController::ikonListe()[$ikon])
+            ? $themePfad . '/images/ikons/blau/' . $ikon . '.svg'
+            : '');
         $this->set('kachelListe', $liste);
     }
 
-    /**
-     * Kacheln aus den Kindseiten.
-     */
     protected function ausUnterseiten()
     {
         $elternID = (int) $this->elternID;
@@ -112,7 +123,6 @@ class Controller extends BlockController
             $kacheln[] = Werkzeug::berichtDaten($kind);
         }
 
-        // Sind alle Unterseiten Berichte, gilt das Berichtsdatum (neueste zuerst).
         if ($sindBerichte && count($kacheln) > 1) {
             usort($kacheln, static function (array $a, array $b) {
                 return $b['zeitstempel'] <=> $a['zeitstempel'];
@@ -122,9 +132,6 @@ class Controller extends BlockController
         return $kacheln;
     }
 
-    /**
-     * Von Hand zusammengestellte Kacheln.
-     */
     protected function ausListe()
     {
         $kacheln = [];
@@ -141,6 +148,7 @@ class Controller extends BlockController
                 'ziel' => Werkzeug::link(trim(Werkzeug::feld($k, 'ziel'))),
                 'bild' => Werkzeug::bildUrl(Werkzeug::feld($k, 'bildfID', 0)),
                 'etikett' => trim(Werkzeug::feld($k, 'etikett')),
+                'knopfText' => trim(Werkzeug::feld($k, 'knopfText')),
             ];
         }
 
@@ -149,12 +157,12 @@ class Controller extends BlockController
 
     public function getSearchableContent()
     {
-        $teile = [];
+        $teile = [(string) ($this->ueberschrift ?? ''), (string) ($this->einleitung ?? '')];
         foreach (Werkzeug::liste($this->kacheln) as $k) {
             $teile[] = Werkzeug::feld($k, 'titel') . ' ' . Werkzeug::feld($k, 'text');
         }
 
-        return implode(' ', $teile);
+        return trim(implode(' ', $teile));
     }
 
     public function save($daten)
@@ -165,6 +173,14 @@ class Controller extends BlockController
         }
 
         parent::save([
+            'ueberschrift' => trim((string) ($daten['ueberschrift'] ?? '')),
+            'ebene' => in_array($daten['ebene'] ?? '', ['h2', 'h3', 'keine'], true) ? $daten['ebene'] : 'h2',
+            'strich' => empty($daten['strich']) ? 0 : 1,
+            'einleitung' => trim((string) ($daten['einleitung'] ?? '')),
+            'flaeche' => in_array($daten['flaeche'] ?? '', ['weiss', 'gedaempft', 'sand', 'gelb', 'blau'], true)
+                ? $daten['flaeche'] : 'weiss',
+            'ikon' => isset(AbschnittController::ikonListe()[$daten['ikon'] ?? '']) ? $daten['ikon'] : '',
+            'rahmen' => empty($daten['rahmen']) ? 0 : 1,
             'quelle' => $quelle,
             'kacheln' => Werkzeug::listeSpeichern($daten['kacheln'] ?? [], ['titel']),
             'elternID' => max(0, (int) ($daten['elternID'] ?? 0)),

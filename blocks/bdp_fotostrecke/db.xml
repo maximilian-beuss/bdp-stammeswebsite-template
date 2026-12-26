@@ -5,6 +5,24 @@
             <KEY/>
             <UNSIGNED/>
         </field>
+        <!-- Datenquelle: 'manuell' (Einzelbilder) oder 'ordner' (Dateimanager-Ordner) -->
+        <field name="quelle" type="C" size="16">
+            <DEFAULT value="manuell"/>
+        </field>
+        <!-- TreeNodeID eines Ordners im Dateimanager (nur bei quelle='ordner') -->
+        <field name="ordnerID" type="I">
+            <UNSIGNED/>
+            <DEFAULT value="0"/>
+        </field>
+        <!-- Unterordner rekursiv mit einbeziehen -->
+        <field name="unterordner" type="I1">
+            <UNSIGNED/>
+            <DEFAULT value="0"/>
+        </field>
+        <!-- Sortierung bei Ordner-Quelle: name_asc, name_desc, datum_desc, datum_asc -->
+        <field name="sortierung" type="C" size="32">
+            <DEFAULT value="name_asc"/>
+        </field>
         <!-- Liste der Bilder als JSON, siehe \EinfachBdP\Werkzeug::liste -->
         <field name="bilder" type="X2"/>
         <!-- Millisekunden zwischen zwei Bildern; 0 schaltet den Wechsel ab -->

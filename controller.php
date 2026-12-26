@@ -37,7 +37,7 @@ class Controller extends Package
 {
     protected $pkgHandle = 'einfach_bdp';
     protected $appVersionRequired = '9.0.0';
-    protected $pkgVersion = '2.0.1';
+    protected $pkgVersion = '2.2.0';
     protected $pkgAutoloaderRegistries = [
         'src/EinfachBdp' => '\EinfachBdP',
     ];

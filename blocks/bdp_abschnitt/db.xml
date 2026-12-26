@@ -12,7 +12,19 @@
         <field name="ebene" type="C" size="8">
             <DEFAULT value="h2"/>
         </field>
+        <!-- 1 = gestrichelter Strich unter der Überschrift -->
+        <field name="strich" type="I" size="1">
+            <DEFAULT value="1"/>
+        </field>
+        <!-- Optionaler Einleitungstext (.lead) unter der Überschrift -->
+        <field name="einleitung" type="X2"/>
         <field name="text" type="X2"/>
+        <!-- Optionale Aktionsknöpfe als JSON: [{text, ziel, stil}] -->
+        <field name="knoepfe" type="X2"/>
+        <!-- 1 = Eigener Seitenrahmen (.bdp-sektion + .container) für volle Breite z. B. auf der Startseite -->
+        <field name="rahmen" type="I" size="1">
+            <DEFAULT value="0"/>
+        </field>
         <!-- weiss | gedaempft | sand | gelb | blau -->
         <field name="flaeche" type="C" size="16">
             <DEFAULT value="weiss"/>
@@ -26,12 +38,6 @@
         </field>
         <!--
             Ein Bild, das zu diesem Abschnitt gehört.
-
-            Bewusst hier und nicht als eigener Block: Ein Bild, um das
-            der Text herumfließen soll, muss im selben Kasten stehen
-            wie der Text. Als eigener Block davor würde der Umfluss
-            über alle folgenden Blöcke laufen und wäre nicht mehr zu
-            beherrschen.
         -->
         <field name="bildfID" type="I" size="10">
             <UNSIGNED/>

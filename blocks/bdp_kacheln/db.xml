@@ -5,7 +5,29 @@
             <KEY/>
             <UNSIGNED/>
         </field>
-        <!-- unterseiten | manuell -->
+        <field name="ueberschrift" type="C" size="255">
+            <DEFAULT value=""/>
+        </field>
+        <!-- h2 | h3 | keine -->
+        <field name="ebene" type="C" size="8">
+            <DEFAULT value="h2"/>
+        </field>
+        <field name="strich" type="I" size="1">
+            <DEFAULT value="1"/>
+        </field>
+        <field name="einleitung" type="X2"/>
+        <!-- weiss | gedaempft | sand | gelb | blau -->
+        <field name="flaeche" type="C" size="16">
+            <DEFAULT value="weiss"/>
+        </field>
+        <field name="ikon" type="C" size="32">
+            <DEFAULT value=""/>
+        </field>
+        <!-- 1 = Eigener Seitenrahmen (.bdp-sektion + .container) -->
+        <field name="rahmen" type="I" size="1">
+            <DEFAULT value="0"/>
+        </field>
+        <!-- unterseiten | berichte | manuell -->
         <field name="quelle" type="C" size="16">
             <DEFAULT value="unterseiten"/>
         </field>

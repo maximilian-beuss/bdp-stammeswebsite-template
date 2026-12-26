@@ -127,7 +127,18 @@
   background: var(--bdp-blau);
   color: var(--bdp-weiss);
 }
+.bdp-abschnitt--blau h1,
+.bdp-abschnitt--blau h2,
+.bdp-abschnitt--blau h3 { color: var(--bdp-gelb); }
+.bdp-abschnitt--blau .lead { color: rgba(255, 255, 255, .9); }
 .bdp-abschnitt--blau a:not(.btn) { color: var(--bdp-gelb); }
+
+.bdp-abschnitt__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-8) 0 0;
+}
 
 /* Der Kohtenanschnitt als stille Ecke.
    ------------------------------------------------------------------
@@ -1988,4 +1999,553 @@ a.bdp-kal__aboweg:focus-visible .bdp-kal__aboweg-text { color: rgba(255, 255, 25
 .bdp-kal__abomeldung {
   font-size: var(--fs-klein);
   color: var(--c-text-leise);
+}
+
+
+/* ============================================================
+   Fotostrecke (bdp_fotostrecke)
+   ------------------------------------------------------------
+   Eigenes responsives Karussell mit Raster-Übersicht und
+   Vollbild-Diashow. Passt sich jeder Bildschirmbreite an, egal
+   wie viele Bilder enthalten sind.
+   ============================================================ */
+.bdp-fs {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-block: var(--sp-6);
+}
+
+.bdp-fs--leer {
+  padding: var(--sp-6);
+  border: 2px dashed var(--c-rahmen);
+  color: var(--c-text-leise);
+  text-align: center;
+}
+
+.bdp-fs__buehne {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  max-height: min(74vh, 640px);
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bdp-blau-dunkel);
+  box-shadow: 0 8px 26px rgba(11, 35, 65, .16);
+}
+
+@media (max-width: 640px) {
+  .bdp-fs__buehne {
+    aspect-ratio: 4 / 3;
+    max-height: 68vh;
+    min-height: 200px;
+    border-radius: 8px;
+  }
+}
+
+.bdp-fs__spur {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+.bdp-fs__spur::-webkit-scrollbar { display: none; }
+.bdp-fs__spur:focus-visible {
+  outline: 3px solid var(--c-fokus);
+  outline-offset: -3px;
+}
+
+.bdp-fs__folie {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.bdp-fs__bildknopf {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.bdp-fs__bildknopf:focus-visible {
+  outline: 3px solid var(--c-fokus);
+  outline-offset: -3px;
+}
+
+.bdp-fs__bild {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Menü oben rechts: Alle Bilder (Raster) & Diashow (Vollbild) */
+.bdp-fs__menu {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  max-width: calc(100% - 2 * var(--sp-3));
+}
+
+.bdp-fs__menuknopf {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 50%;
+  background: rgba(11, 35, 65, .82);
+  color: var(--bdp-weiss);
+  font: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background var(--zeit-kurz) var(--kurve),
+              color var(--zeit-kurz) var(--kurve),
+              transform var(--zeit-kurz) var(--kurve);
+}
+.bdp-fs__menuknopf:hover,
+.bdp-fs__menuknopf:focus-visible {
+  background: var(--bdp-gelb);
+  color: var(--bdp-blau-dunkel);
+  border-color: var(--bdp-gelb);
+}
+.bdp-fs__menuknopf:focus-visible {
+  outline: 2px solid var(--bdp-weiss);
+  outline-offset: 2px;
+}
+
+/* Bedienleiste unten: passt garantiert auf jede Breite */
+.bdp-fs__leiste {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-3) var(--sp-3);
+  background: linear-gradient(to top, rgba(11, 35, 65, .72) 0%, rgba(11, 35, 65, .28) 58%, transparent 100%);
+  pointer-events: none;
+}
+.bdp-fs__leiste > * {
+  pointer-events: auto;
+}
+
+.bdp-fs__mitte {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bdp-fs__punkte {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bdp-fs__punkt {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 210, 8, .85);
+  cursor: pointer;
+  transition: transform var(--zeit-kurz) var(--kurve),
+              background var(--zeit-kurz) var(--kurve);
+}
+.bdp-fs__punkt[aria-current="true"] {
+  background: var(--bdp-weiss);
+  transform: scale(1.22);
+}
+.bdp-fs__punkt:hover {
+  transform: scale(1.28);
+}
+
+.bdp-fs__zaehler {
+  display: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(11, 35, 65, .82);
+  color: var(--bdp-weiss);
+  font-size: var(--fs-winzig);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, .18);
+}
+
+/* Ab 9 Bildern immer Zähler statt Punkte */
+.bdp-fs--viele .bdp-fs__zaehler { display: inline-block; }
+
+/* Auf sehr schmalen Bildschirmen ebenfalls Zähler statt Punkte */
+@media (max-width: 480px) {
+  .bdp-fs__punkte { display: none; }
+  .bdp-fs__zaehler { display: inline-block; }
+}
+
+.bdp-fs__pfeil {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bdp-blau);
+  color: var(--bdp-gelb);
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(11, 35, 65, .42);
+  transition: background var(--zeit-kurz) var(--kurve),
+              color var(--zeit-kurz) var(--kurve),
+              transform var(--zeit-kurz) var(--kurve);
+}
+.bdp-fs__pfeil > span {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+}
+.bdp-fs__pfeil--zurueck > span { transform: rotate(135deg); margin-left: 3px; }
+.bdp-fs__pfeil--vor > span { transform: rotate(-45deg); margin-right: 3px; }
+.bdp-fs__pfeil:hover,
+.bdp-fs__pfeil:focus-visible {
+  background: var(--bdp-gelb);
+  color: var(--bdp-blau-dunkel);
+  transform: scale(1.06);
+}
+.bdp-fs__pfeil:focus-visible {
+  outline: 2px solid var(--bdp-weiss);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .bdp-fs__pfeil {
+    width: 36px;
+    height: 36px;
+  }
+  .bdp-fs__pfeil > span {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* --- Minimalistischer Overlay-Viewer: Raster & Vollbild --- */
+.bdp-fs-dialog {
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: #060d18;
+  color: var(--bdp-weiss);
+}
+.bdp-fs-dialog::backdrop {
+  background: rgba(4, 9, 18, .94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.bdp-fs-dialog[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  animation: bdp-fs-einblenden .18s var(--kurve);
+}
+
+@keyframes bdp-fs-einblenden {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Schwebende Overlay-Steuerleiste (nimmt dem Bild keinen Platz weg) */
+.bdp-fs-dialog__overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  background: linear-gradient(to bottom, rgba(6, 13, 24, .68) 0%, rgba(6, 13, 24, .22) 60%, transparent 100%);
+  pointer-events: none;
+  transition: opacity .22s var(--kurve);
+}
+.bdp-fs-dialog__overlay > * {
+  pointer-events: auto;
+}
+
+.bdp-fs-dialog__titel {
+  margin: 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(11, 20, 36, .58);
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .92);
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.bdp-fs-dialog__aktionen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bdp-fs-dialog__knopf {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 50%;
+  background: rgba(11, 20, 36, .58);
+  color: rgba(255, 255, 255, .94);
+  font: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background .18s var(--kurve),
+              color .18s var(--kurve),
+              border-color .18s var(--kurve),
+              transform .18s var(--kurve);
+}
+.bdp-fs-dialog__knopf:hover,
+.bdp-fs-dialog__knopf:focus-visible {
+  background: rgba(255, 255, 255, .96);
+  color: #060d18;
+  border-color: rgba(255, 255, 255, .96);
+  transform: scale(1.05);
+}
+.bdp-fs-dialog__knopf:focus-visible {
+  outline: 2px solid var(--bdp-gelb);
+  outline-offset: 2px;
+}
+
+/* Randloses Raster-Overlay */
+.bdp-fs-grid__inhalt {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(max(14px, env(safe-area-inset-top)) + 60px) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  align-content: start;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .28) transparent;
+}
+
+@media (max-width: 560px) {
+  .bdp-fs-grid__inhalt {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+    gap: 6px;
+    padding-inline: 8px;
+  }
+}
+
+.bdp-fs-grid__kachel {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .05);
+  cursor: pointer;
+}
+.bdp-fs-grid__kachel:focus-visible {
+  outline: 2px solid var(--bdp-gelb);
+  outline-offset: -2px;
+}
+.bdp-fs-grid__kachel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s var(--kurve), filter .25s var(--kurve);
+}
+.bdp-fs-grid__kachel:hover img,
+.bdp-fs-grid__kachel:focus-visible img {
+  transform: scale(1.045);
+  filter: brightness(1.06);
+}
+
+/* Vollbild-Bildbühne: 100 % des Viewports gehört dem Bild */
+.bdp-fs-show__buehne {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bdp-fs-show__bild {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity .18s var(--kurve);
+}
+.bdp-fs-show__bild.wechselt {
+  opacity: .15;
+}
+
+.bdp-fs-show__pfeil {
+  position: fixed;
+  top: 50%;
+  z-index: 10;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50%;
+  background: rgba(11, 20, 36, .48);
+  color: rgba(255, 255, 255, .94);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity .22s var(--kurve),
+              background .18s var(--kurve),
+              color .18s var(--kurve),
+              transform .18s var(--kurve);
+}
+.bdp-fs-show__pfeil:hover,
+.bdp-fs-show__pfeil:focus-visible {
+  background: rgba(255, 255, 255, .96);
+  color: #060d18;
+  border-color: rgba(255, 255, 255, .96);
+}
+.bdp-fs-show__pfeil:focus-visible {
+  outline: 2px solid var(--bdp-gelb);
+  outline-offset: 2px;
+}
+.bdp-fs-show__pfeil > span {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+}
+.bdp-fs-show__pfeil--zurueck { left: max(16px, env(safe-area-inset-left)); }
+.bdp-fs-show__pfeil--zurueck > span { transform: rotate(135deg); margin-left: 3px; }
+.bdp-fs-show__pfeil--vor { right: max(16px, env(safe-area-inset-right)); }
+.bdp-fs-show__pfeil--vor > span { transform: rotate(-45deg); margin-right: 3px; }
+
+@media (max-width: 640px) {
+  .bdp-fs-show__pfeil {
+    top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: none;
+    width: 42px;
+    height: 42px;
+  }
+  .bdp-fs-show__pfeil--zurueck { left: calc(50% - 52px); }
+  .bdp-fs-show__pfeil--vor { right: calc(50% - 52px); }
+}
+
+.bdp-fs-show__text {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 9;
+  margin: 0;
+  max-width: min(68ch, calc(100vw - 32px));
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(11, 20, 36, .62);
+  color: rgba(255, 255, 255, .92);
+  text-align: center;
+  font-size: .875rem;
+  line-height: 1.35;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity .22s var(--kurve);
+}
+.bdp-fs-show__text:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .bdp-fs-show__text {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 54px);
+  }
+}
+
+/* Ruhiger Modus: Tipp/Klick aufs Bild blendet alle Overlays aus */
+.bdp-fs-dialog.ist-ruhig .bdp-fs-dialog__overlay,
+.bdp-fs-dialog.ist-ruhig .bdp-fs-show__pfeil,
+.bdp-fs-dialog.ist-ruhig .bdp-fs-show__text {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bdp-fs__spur { scroll-behavior: auto; }
+  .bdp-fs__punkt,
+  .bdp-fs__pfeil,
+  .bdp-fs__menuknopf,
+  .bdp-fs-grid__kachel img,
+  .bdp-fs-show__bild,
+  .bdp-fs-dialog__overlay,
+  .bdp-fs-show__pfeil,
+  .bdp-fs-show__text { transition: none; animation: none; }
 }

@@ -40,13 +40,21 @@ $zeile = function ($i, array $k = []) {
                         <label class="form-label"><?= t('Text') ?></label>
                         <textarea class="form-control" rows="2" name="<?= $n ?>[text]"><?= h(Werkzeug::feld($k, 'text')) ?></textarea>
                     </div>
-                    <div class="form-group mb-0">
-                        <label class="form-label"><?= t('Ziel') ?></label>
-                        <input type="text" class="form-control" name="<?= $n ?>[ziel]"
-                               value="<?= h(Werkzeug::feld($k, 'ziel')) ?>">
-                        <p class="text-muted small mb-0">
-                            <?= t('Eine Adresse, oder {CCM:BASE_URL}/pfad für eine Seite dieser Website.') ?>
-                        </p>
+                    <div class="row">
+                        <div class="col-md-7 form-group mb-0">
+                            <label class="form-label"><?= t('Ziel') ?></label>
+                            <input type="text" class="form-control" name="<?= $n ?>[ziel]"
+                                   value="<?= h(Werkzeug::feld($k, 'ziel')) ?>">
+                            <p class="text-muted small mb-0">
+                                <?= t('Adresse oder {CCM:CID_...}.') ?>
+                            </p>
+                        </div>
+                        <div class="col-md-5 form-group mb-0">
+                            <label class="form-label"><?= t('Link-Text (optional)') ?></label>
+                            <input type="text" class="form-control" name="<?= $n ?>[knopfText]"
+                                   value="<?= h(Werkzeug::feld($k, 'knopfText')) ?>" maxlength="80"
+                                   placeholder="<?= t('sonst Standard unten') ?>">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -58,6 +66,73 @@ $zeile = function ($i, array $k = []) {
 $quelle = isset($quelle) ? $quelle : 'unterseiten';
 ?>
 
+<div class="row">
+    <div class="col-md-8 form-group">
+        <?= $form->label('ueberschrift', t('Überschrift (optional)')) ?>
+        <?= $form->text('ueberschrift', isset($ueberschrift) ? $ueberschrift : '', ['maxlength' => 255]) ?>
+    </div>
+    <div class="col-md-4 form-group">
+        <?= $form->label('ebene', t('Ebene')) ?>
+        <?= $form->select('ebene', [
+            'h2' => t('Hauptüberschrift'),
+            'h3' => t('Unterüberschrift'),
+            'keine' => t('Keine Überschrift'),
+        ], isset($ebene) ? $ebene : 'h2') ?>
+    </div>
+</div>
+
+<div class="form-check mb-2">
+    <?= $form->checkbox('strich', 1, !isset($strich) || (bool) $strich, ['class' => 'form-check-input']) ?>
+    <?= $form->label('strich', t('Gestrichelte Linie unter der Überschrift anzeigen'), ['class' => 'form-check-label']) ?>
+</div>
+
+<div class="form-group">
+    <?= $form->label('einleitung', t('Einleitungstext (optional)')) ?>
+    <?= $form->textarea('einleitung', isset($einleitung) ? $einleitung : '', ['rows' => 2, 'class' => 'form-control']) ?>
+</div>
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        <?= $form->label('flaeche', t('Fläche')) ?>
+        <?= $form->select('flaeche', [
+            'weiss' => t('Weiß'),
+            'gedaempft' => t('Hellgrau abgesetzt'),
+            'sand' => t('Helles Gelb, warm abgesetzt'),
+            'gelb' => t('Wölflingsgelb, blauer Text'),
+            'blau' => t('Pfadiblau, heller Text'),
+        ], isset($flaeche) ? $flaeche : 'weiss') ?>
+    </div>
+    <div class="col-md-6 form-group">
+        <?= $form->label('ikon', t('Ikon neben der Überschrift')) ?>
+        <select class="form-select" id="ikon" name="ikon">
+            <option value=""><?= t('Kein Ikon') ?></option>
+            <?php
+            $gruppenNamen = [
+                'unterwegs' => t('Unterwegs'),
+                'lager' => t('Lager'),
+                'stamm' => t('Stamm und Natur'),
+                'zeichen' => t('Zeichen'),
+            ];
+            foreach ((isset($ikonGruppen) ? $ikonGruppen : []) as $schluessel => $gruppe) { ?>
+                <optgroup label="<?= h($gruppenNamen[$schluessel] ?? $schluessel) ?>">
+                    <?php foreach ($gruppe as $kuerzel => $name) { ?>
+                        <option value="<?= h($kuerzel) ?>"<?= (isset($ikon) && $ikon === $kuerzel) ? ' selected' : '' ?>>
+                            <?= h($name) ?>
+                        </option>
+                    <?php } ?>
+                </optgroup>
+            <?php } ?>
+        </select>
+    </div>
+</div>
+
+<div class="form-check mb-3">
+    <?= $form->checkbox('rahmen', 1, !empty($rahmen), ['class' => 'form-check-input']) ?>
+    <?= $form->label('rahmen', t('Eigener Seitenrahmen (für volle Breite z. B. auf der Startseite)'), ['class' => 'form-check-label']) ?>
+</div>
+
+<hr>
+
 <div class="form-group">
     <?= $form->label('quelle', t('Woher kommen die Kacheln?')) ?>
     <div class="form-check">
@@ -66,7 +141,7 @@ $quelle = isset($quelle) ? $quelle : 'unterseiten';
         <label class="form-check-label" for="quelle-unterseiten">
             <strong><?= t('Automatisch aus den Unterseiten') ?></strong><br>
             <span class="text-muted small">
-                <?= t('Jede Unterseite wird eine Kachel, mit ihrem Namen, ihrer Kurzbeschreibung und ihrem Seitenbild. Neue Unterseiten erscheinen von allein.') ?>
+                <?= t('Jede Unterseite wird eine Kachel, mit ihrem Namen, ihrer Kurzbeschreibung und ihrem Seitenbild.') ?>
             </span>
         </label>
     </div>
@@ -76,7 +151,7 @@ $quelle = isset($quelle) ? $quelle : 'unterseiten';
         <label class="form-check-label" for="quelle-berichte">
             <strong><?= t('Alle Berichte (Seitentyp „Bericht")') ?></strong><br>
             <span class="text-muted small">
-                <?= t('Zeigt alle Seiten vom Typ „Bericht" mit Vorschaubild, Berichtsdatum, Titel und Kurzbeschreibung, neueste zuerst.') ?>
+                <?= t('Zeigt alle Seiten vom Typ „Bericht" mit Vorschaubild, Berichtsdatum, Titel und Kurzbeschreibung.') ?>
             </span>
         </label>
     </div>
@@ -133,7 +208,7 @@ $quelle = isset($quelle) ? $quelle : 'unterseiten';
         ], isset($spalten) ? $spalten : 'auto') ?>
     </div>
     <div class="col-md-4 form-group">
-        <?= $form->label('knopfText', t('Beschriftung des Pfeil-Links')) ?>
+        <?= $form->label('knopfText', t('Standard-Beschriftung Pfeil-Link')) ?>
         <?= $form->text('knopfText', isset($knopfText) ? $knopfText : 'Mehr erfahren', ['maxlength' => 80]) ?>
         <p class="text-muted small mb-0"><?= t('Leer lassen, um ihn wegzulassen.') ?></p>
     </div>
@@ -150,10 +225,6 @@ $quelle = isset($quelle) ? $quelle : 'unterseiten';
 </div>
 
 <script>
-    /* Nur die Felder zeigen, die zur gewählten Quelle gehören. Beide
-       gleichzeitig sichtbar zu lassen führt regelmäßig dazu, dass
-       jemand Kacheln einträgt und sich wundert, warum sie nicht
-       erscheinen. */
     (function () {
         var schalter = document.querySelectorAll('[data-kachelquelle]');
         var bereiche = document.querySelectorAll('[data-kachelbereich]');

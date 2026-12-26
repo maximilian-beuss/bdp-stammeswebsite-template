@@ -11,42 +11,22 @@ use EinfachBdP\Platzhalter;
 use EinfachBdP\Werkzeug;
 
 /**
- * Ein Abschnitt: Überschrift plus Text.
+ * Ein Abschnitt: Überschrift, optionaler Einleitungstext, Fließtext,
+ * Bild und optionale Aktionsknöpfe.
  *
- * Der eigentliche Sinn ist die Zerlegung. Vorher bestand eine Seite
- * aus einem einzigen Inhaltsblock mit dreißig Absätzen; wer den
- * dritten ändern wollte, bekam den ganzen Berg in den Editor und
- * konnte nebenbei alles andere zerschießen. Ein Abschnitt je Thema
- * lässt sich einzeln bearbeiten, einzeln verschieben und einzeln
- * wieder löschen.
- *
- * Die Überschrift ist ein eigenes Feld und kein Teil des Fließtexts,
- * damit sie immer die richtige Auszeichnung bekommt und damit man an
- * der Blockliste im Bearbeitungsmodus sieht, worum es in dem Block
- * geht.
+ * Mit aktiviertem „Seitenrahmen“ bringt der Abschnitt seine eigene
+ * volle Sektion samt .container mit und eignet sich damit direkt für
+ * vollflächige Bereiche wie die Startseite — ganz ohne eigenes HTML.
  */
 class Controller extends BlockController
 {
     protected $btTable = 'btBdPAbschnitt';
-    protected $btInterfaceWidth = 700;
-    protected $btInterfaceHeight = 560;
+    protected $btInterfaceWidth = 740;
+    protected $btInterfaceHeight = 640;
     protected $btCacheBlockRecord = true;
     protected $btCacheBlockOutput = false;
     protected $btDefaultSet = 'einfach_bdp';
 
-    /**
-     * Die Ikons des BdP-Zeichensatzes, gruppiert.
-     *
-     * Nur die gegenständlichen — die Striche, Wellen und Kringel aus
-     * demselben Satz sind Zierlinien und neben einer Überschrift, die
-     * ihren gestrichelten Strich schon hat, eine Dopplung.
-     *
-     * Die Dateien liegen einfarbig in blau, gelb und rot vor. Benutzt
-     * wird nur der blaue Satz, und zwar als Maske: Die Farbe kommt
-     * dann aus dem CSS und passt damit immer zur Fläche, auf der das
-     * Ikon steht. Mit fertig eingefärbten Dateien bekäme man auf der
-     * blauen Fläche ein blaues Ikon — unsichtbar.
-     */
     const IKONS = [
         'unterwegs' => [
             'kompass' => 'Kompass',
@@ -77,6 +57,13 @@ class Controller extends BlockController
         ],
     ];
 
+    const KNOPF_STILE = [
+        'btn' => 'Blau (Standard)',
+        'btn--gelb' => 'Gelb',
+        'btn--hell' => 'Weiß',
+        'btn--linie' => 'Umriss',
+    ];
+
     /** Alle Ikonkürzel in einer flachen Liste. */
     public static function ikonListe()
     {
@@ -97,14 +84,21 @@ class Controller extends BlockController
 
     public function getBlockTypeDescription()
     {
-        return t('Überschrift und Text als ein Abschnitt, wahlweise auf farbiger Fläche.');
+        return t('Überschrift, Einleitung, Text, optionales Bild und Aktionsknöpfe als Abschnitt, wahlweise auf farbiger Fläche.');
     }
 
     public function add()
     {
+        $seite = Page::getCurrentPage();
+        $istStart = is_object($seite) && !$seite->isError() && $seite->isHomePage();
+
         $this->set('ueberschrift', '');
         $this->set('ebene', 'h2');
+        $this->set('strich', 1);
+        $this->set('einleitung', '');
         $this->set('text', '');
+        $this->set('knoepfe', '[]');
+        $this->set('rahmen', $istStart ? 1 : 0);
         $this->set('flaeche', 'weiss');
         $this->set('ikon', '');
         $this->set('ankerName', '');
@@ -124,6 +118,10 @@ class Controller extends BlockController
         $this->set('textFuerEditor', $text);
         $this->set('bildDatei', Werkzeug::datei($this->bildfID));
         $this->set('ikonGruppen', self::IKONS);
+        $this->set('knopfListe', Werkzeug::liste($this->knoepfe ?? '[]'));
+        $this->set('knopfStile', self::KNOPF_STILE);
+        $this->set('strich', $this->strich === null ? 1 : (int) $this->strich);
+        $this->set('rahmen', (int) ($this->rahmen ?? 0));
     }
 
     public function view()
@@ -131,7 +129,29 @@ class Controller extends BlockController
         $seite = Page::getCurrentPage();
 
         $this->set('ueberschriftText', Platzhalter::ersetze($this->ueberschrift, $seite));
+        $this->set('einleitungText', trim((string) ($this->einleitung ?? '')));
         $this->set('textHtml', LinkAbstractor::translateFrom($this->text));
+        $this->set('strich', $this->strich === null ? 1 : (int) $this->strich);
+        $this->set('rahmen', (int) ($this->rahmen ?? 0));
+
+        $knoepfe = [];
+        foreach (Werkzeug::liste($this->knoepfe ?? '[]') as $k) {
+            $label = trim(Werkzeug::feld($k, 'text'));
+            $ziel = Werkzeug::link(trim(Werkzeug::feld($k, 'ziel')));
+            if ($label === '' || $ziel === '') {
+                continue;
+            }
+            $stil = Werkzeug::feld($k, 'stil', 'btn');
+            if (!isset(self::KNOPF_STILE[$stil])) {
+                $stil = 'btn';
+            }
+            $knoepfe[] = [
+                'text' => $label,
+                'ziel' => $ziel,
+                'stil' => $stil,
+            ];
+        }
+        $this->set('knopfListe', $knoepfe);
 
         $datei = Werkzeug::datei($this->bildfID);
 
@@ -139,8 +159,6 @@ class Controller extends BlockController
         $this->set('bildBreite', $datei ? (int) $datei->getAttribute('width') : 0);
         $this->set('bildHoehe', $datei ? (int) $datei->getAttribute('height') : 0);
 
-        /* Der blaue Satz dient als Form, nicht als Farbe — das CSS
-           legt ihn als Maske an und färbt ihn passend zur Fläche. */
         $themeObj = is_object($seite) && !$seite->isError() ? $seite->getCollectionThemeObject() : null;
         $themePfad = is_object($themeObj) ? $themeObj->getThemeURL() : DIR_REL . '/packages/einfach_bdp/themes/einfach_bdp';
         $ikon = (string) $this->ikon;
@@ -149,13 +167,9 @@ class Controller extends BlockController
             : '');
     }
 
-    /**
-     * Für die Übersicht im Bearbeitungsmodus. Ohne das heißen alle
-     * Blöcke gleich und man sucht sich dumm.
-     */
     public function getSearchableContent()
     {
-        return $this->ueberschrift . ' ' . strip_tags((string) $this->text);
+        return trim($this->ueberschrift . ' ' . (string) ($this->einleitung ?? '') . ' ' . strip_tags((string) $this->text));
     }
 
     public function save($daten)
@@ -164,10 +178,30 @@ class Controller extends BlockController
         $anker = preg_replace('/[^a-z0-9\-]/', '-', $anker);
         $anker = trim(preg_replace('/-+/', '-', $anker), '-');
 
+        $knoepfeRoh = [];
+        foreach ((array) ($daten['knoepfe'] ?? []) as $k) {
+            if (!is_array($k)) {
+                continue;
+            }
+            $stil = (string) ($k['stil'] ?? 'btn');
+            if (!isset(self::KNOPF_STILE[$stil])) {
+                $stil = 'btn';
+            }
+            $knoepfeRoh[] = [
+                'text' => trim((string) ($k['text'] ?? '')),
+                'ziel' => trim((string) ($k['ziel'] ?? '')),
+                'stil' => $stil,
+            ];
+        }
+
         parent::save([
             'ueberschrift' => trim((string) ($daten['ueberschrift'] ?? '')),
             'ebene' => in_array($daten['ebene'] ?? '', ['h2', 'h3', 'keine'], true) ? $daten['ebene'] : 'h2',
+            'strich' => empty($daten['strich']) ? 0 : 1,
+            'einleitung' => trim((string) ($daten['einleitung'] ?? '')),
             'text' => LinkAbstractor::translateTo((string) ($daten['text'] ?? '')),
+            'knoepfe' => Werkzeug::listeSpeichern($knoepfeRoh, ['text', 'ziel']),
+            'rahmen' => empty($daten['rahmen']) ? 0 : 1,
             'flaeche' => in_array($daten['flaeche'] ?? '', ['weiss', 'gedaempft', 'sand', 'gelb', 'blau'], true)
                 ? $daten['flaeche'] : 'weiss',
             'ikon' => isset(self::ikonListe()[$daten['ikon'] ?? '']) ? $daten['ikon'] : '',

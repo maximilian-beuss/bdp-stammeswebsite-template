@@ -157,19 +157,3 @@ if ($angemeldet) { ?>
         </div>
     </div>
 </header>
-
-<?php
-/*
-   GlobalArea „Kopfzeile" nur im Bearbeitungsmodus anzeigen.
-   Im normalen Besuchermodus werden die Daten oben direkt aus dem Block
-   gelesen — das ermöglicht die korrekte DOM-Reihenfolge (Topbar vor
-   Header). Im Bearbeitungsmodus muss der Bereich trotzdem erscheinen,
-   damit der Block editierbar ist.
-*/
-if (is_object($c) && $c->isEditMode()) {
-    $kopfBereich = new GlobalArea('Kopfzeile');
-    echo '<div style="position:relative;z-index:100">';
-    $kopfBereich->display();
-    echo '</div>';
-}
-?>
