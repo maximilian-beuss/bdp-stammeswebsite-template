@@ -296,10 +296,26 @@
 
       if (!schloss) { return; }
 
-      return turnstileLaden().then(function (turnstile) {
-        turnstile.render(schloss, {
+      var widgetId = null;
+      var aktuellesTheme = null;
+
+      function turnstileTheme() {
+        var dunkel = (document.body && document.body.classList.contains('bdp-darkmode'))
+          || document.documentElement.getAttribute('data-farbschema') === 'dunkel';
+        return dunkel ? 'dark' : 'light';
+      }
+
+      function turnstileRendern(turnstile) {
+        var zielTheme = turnstileTheme();
+        if (widgetId !== null && aktuellesTheme === zielTheme) { return; }
+        if (widgetId !== null) {
+          try { turnstile.remove(widgetId); } catch (e) { /* schon entfernt */ }
+          widgetId = null;
+        }
+        aktuellesTheme = zielTheme;
+        widgetId = turnstile.render(schloss, {
           sitekey: konfig.sitekey,
-          theme: 'light',
+          theme: zielTheme,
           language: 'de',
           action: 'telefonnummern',
           callback: tokenEinloesen,
@@ -310,6 +326,27 @@
             sagen('Das Captcha ist abgelaufen. Bitte noch einmal.', true);
           }
         });
+      }
+
+      return turnstileLaden().then(function (turnstile) {
+        turnstileRendern(turnstile);
+
+        // Theme-Wechsel live übernehmen, solange das Captcha noch nicht gelöst ist.
+        if (window.MutationObserver) {
+          var beobachter = new MutationObserver(function () {
+            if (kasten.classList.contains('ist-frei')) {
+              beobachter.disconnect();
+              return;
+            }
+            if (turnstileTheme() !== aktuellesTheme && window.turnstile) {
+              turnstileRendern(window.turnstile);
+            }
+          });
+          beobachter.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-farbschema']
+          });
+        }
       }).catch(function () {
         // Cloudflare nicht erreichbar: Dann gibt es keinen Weg über
         // das Captcha, und der E-Mail-Weg muss übernehmen.
