@@ -738,7 +738,120 @@
   }
 
 
+  /* ----------------------------------------------------------
+     Farbschema (Dunkelmodus)
+     ------------------------------------------------------------
+     Standard kommt aus dem Server-Attribut data-farbschema-standard
+     (auto | hell | dunkel). Der Umschalter in der Fußzeile
+     überschreibt diesen lokal in localStorage.
+     Bei aktivem Dunkelmodus erhält <body> die Klasse .bdp-darkmode
+     und <html>/<body> das Attribut data-farbschema="dunkel".
+     ---------------------------------------------------------- */
+  function farbschema() {
+    var html = document.documentElement;
+    var schluessel = 'bdp-farbschema';
+    var standard = html.getAttribute('data-farbschema-standard') || 'auto';
+    var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var gruppen = document.querySelectorAll('[data-farbschema-umschalter]');
+    var zyklusKnoepfe = document.querySelectorAll('[data-farbschema-zyklus]');
+    var reihenfolge = ['auto', 'hell', 'dunkel'];
+    var namen = {
+      auto: 'Auto (Gerätestandard)',
+      hell: 'Hell',
+      dunkel: 'Dunkel'
+    };
+
+    function erlauben() {
+      return gruppen.length > 0 || zyklusKnoepfe.length > 0;
+    }
+
+    function geleseneWahl() {
+      if (!erlauben()) { return 'auto'; }
+      try {
+        var w = window.localStorage.getItem(schluessel);
+        return (w === 'hell' || w === 'dunkel') ? w : 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+
+    function speichernUndAnwenden(wahl) {
+      try {
+        if (wahl === 'auto') { window.localStorage.removeItem(schluessel); }
+        else { window.localStorage.setItem(schluessel, wahl); }
+      } catch (err) { /* Speicher gesperrt — gilt für diese Sitzung */ }
+      anwenden(wahl);
+    }
+
+    function anwenden(wahl) {
+      var modus = (wahl === 'hell' || wahl === 'dunkel') ? wahl : standard;
+      var dunkel = modus === 'dunkel' || (modus === 'auto' && media && media.matches);
+      var wert = dunkel ? 'dunkel' : 'hell';
+
+      html.setAttribute('data-farbschema', wert);
+      html.setAttribute('data-farbschema-wahl', wahl);
+      if (document.body) {
+        document.body.classList.toggle('bdp-darkmode', dunkel);
+        document.body.setAttribute('data-farbschema', wert);
+      }
+
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', dunkel ? '#1F1F21' : '#0E4278');
+      }
+
+      Array.prototype.forEach.call(gruppen, function (gruppe) {
+        var knoepfe = gruppe.querySelectorAll('[data-farbschema-wahl]');
+        Array.prototype.forEach.call(knoepfe, function (knopf) {
+          var aktiv = knopf.getAttribute('data-farbschema-wahl') === wahl;
+          knopf.setAttribute('aria-pressed', String(aktiv));
+        });
+      });
+
+      var idx = reihenfolge.indexOf(wahl);
+      var naechstes = reihenfolge[(idx + 1) % reihenfolge.length];
+      var hinweis = 'Farbschema: ' + namen[wahl] + ' – Klicken für ' + namen[naechstes];
+
+      Array.prototype.forEach.call(zyklusKnoepfe, function (knopf) {
+        knopf.setAttribute('data-zustand', wahl);
+        knopf.setAttribute('aria-label', hinweis);
+        knopf.setAttribute('title', hinweis);
+      });
+    }
+
+    Array.prototype.forEach.call(gruppen, function (gruppe) {
+      gruppe.addEventListener('click', function (e) {
+        var knopf = e.target.closest ? e.target.closest('[data-farbschema-wahl]') : null;
+        if (!knopf) { return; }
+        speichernUndAnwenden(knopf.getAttribute('data-farbschema-wahl') || 'auto');
+      });
+    });
+
+    Array.prototype.forEach.call(zyklusKnoepfe, function (knopf) {
+      knopf.addEventListener('click', function () {
+        var aktuell = geleseneWahl();
+        var idx = reihenfolge.indexOf(aktuell);
+        var naechstes = reihenfolge[(idx + 1) % reihenfolge.length];
+        speichernUndAnwenden(naechstes);
+      });
+    });
+
+    if (media) {
+      var beiAenderung = function () {
+        if (geleseneWahl() === 'auto' && standard === 'auto') {
+          anwenden('auto');
+        }
+      };
+      if (media.addEventListener) { media.addEventListener('change', beiAenderung); }
+      else if (media.addListener) { media.addListener(beiAenderung); }
+    }
+
+    anwenden(geleseneWahl());
+  }
+
+
   bereit(function () {
+    farbschema();
     menue();
     kopfSchatten();
     hero();

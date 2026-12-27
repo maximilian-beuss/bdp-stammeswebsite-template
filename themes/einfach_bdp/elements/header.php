@@ -99,7 +99,8 @@ if ($angemeldet) { ?>
 <?php } ?>
 
 <!-- Meta-Topbar: schmaler Streifen in Pfadiblau. -->
-<?php if (!empty($stammKfgLinks) || !empty($stammKfgRechts)) { ?>
+<?php $kopfFarbknopf = \EinfachBdP\Werkzeug::farbschemaKopfUmschalterHtml(); ?>
+<?php if (!empty($stammKfgLinks) || !empty($stammKfgRechts) || $kopfFarbknopf !== '') { ?>
 <div class="bdp-topbar">
     <div class="container">
         <div class="bdp-topbar__innen">
@@ -114,6 +115,7 @@ if ($angemeldet) { ?>
                     $extern = !empty($link['extern']) ? ' rel="noopener external"' : '';
                     echo '<a href="' . h(\EinfachBdP\Werkzeug::link($link['href'])) . '"' . $extern . '>' . h($link['text']) . '</a>';
                 } ?>
+                <?= $kopfFarbknopf ?>
             </div>
         </div>
     </div>

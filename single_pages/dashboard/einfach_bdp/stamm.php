@@ -122,6 +122,79 @@ $linkZeile = function ($gruppe, $i, array $e = []) use ($form) {
 
         <hr>
 
+        <h4><?= t('Erscheinungsbild / Dunkelmodus') ?></h4>
+        <div class="form-group">
+            <?= $form->label('farbschemaModus', t('Voreinstellung (Standard für Besucher*innen)')) ?>
+            <?php $aktuellModus = isset($farbschemaModus) ? $farbschemaModus : 'auto'; ?>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="farbschemaModus" id="farbschemaModusAuto"
+                       value="auto"<?= $aktuellModus === 'auto' ? ' checked' : '' ?>>
+                <label class="form-check-label" for="farbschemaModusAuto">
+                    <?= t('Gerätestandard (Standard) — folgt automatisch der Betriebssystem-Einstellung') ?>
+                </label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="farbschemaModus" id="farbschemaModusHell"
+                       value="hell"<?= $aktuellModus === 'hell' ? ' checked' : '' ?>>
+                <label class="form-check-label" for="farbschemaModusHell">
+                    <?= t('Standardmäßig hell') ?>
+                </label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="farbschemaModus" id="farbschemaModusDunkel"
+                       value="dunkel"<?= $aktuellModus === 'dunkel' ? ' checked' : '' ?>>
+                <label class="form-check-label" for="farbschemaModusDunkel">
+                    <?= t('Standardmäßig dunkel (Hintergrund #1f1f21)') ?>
+                </label>
+            </div>
+            <p class="text-muted small mb-0 mt-1"><?= t('Diese Einstellung legt nur den Startwert fest. Wenn der Umschalter unten aktiv ist, können Besucher*innen trotzdem jederzeit im Fußbereich wechseln.') ?></p>
+        </div>
+        <?php $nutzerWechselAktiv = isset($farbschemaNutzerWechsel) ? (bool) $farbschemaNutzerWechsel : true; ?>
+        <div class="form-group">
+            <div class="form-check">
+                <?= $form->checkbox('farbschemaNutzerWechsel', 1, $nutzerWechselAktiv, ['class' => 'form-check-input', 'id' => 'farbschemaNutzerWechsel']) ?>
+                <?= $form->label('farbschemaNutzerWechsel', t('Nutzer kann selbstständig wechseln'), ['class' => 'form-check-label']) ?>
+            </div>
+            <div id="bdp-farbschema-optionen" class="ms-4 mt-2"<?= $nutzerWechselAktiv ? '' : ' style="opacity:.6"' ?>>
+                <div class="form-check">
+                    <?= $form->checkbox('farbschemaUmschalter', 1, isset($farbschemaUmschalter) ? (bool) $farbschemaUmschalter : true, array_filter([
+                        'class' => 'form-check-input',
+                        'id' => 'farbschemaUmschalter',
+                        'disabled' => $nutzerWechselAktiv ? null : 'disabled',
+                    ])) ?>
+                    <?= $form->label('farbschemaUmschalter', t('Überschreibenden Umschalter in der Fußzeile anzeigen'), ['class' => 'form-check-label']) ?>
+                </div>
+                <div class="form-check mt-2">
+                    <?= $form->checkbox('farbschemaKopfUmschalter', 1, isset($farbschemaKopfUmschalter) ? (bool) $farbschemaKopfUmschalter : true, array_filter([
+                        'class' => 'form-check-input',
+                        'id' => 'farbschemaKopfUmschalter',
+                        'disabled' => $nutzerWechselAktiv ? null : 'disabled',
+                    ])) ?>
+                    <?= $form->label('farbschemaKopfUmschalter', t('Sonne/Mond/Gerät-Symbol oben rechts in der Kopfzeile anzeigen'), ['class' => 'form-check-label']) ?>
+                </div>
+            </div>
+            <p class="text-muted small mb-0 mt-1"><?= t('Ermöglicht Besucher*innen, den gewählten Standard lokal im Browser zu überschreiben.') ?></p>
+        </div>
+        <script>
+        (function () {
+            var haupt = document.getElementById('farbschemaNutzerWechsel');
+            var gruppe = document.getElementById('bdp-farbschema-optionen');
+            if (!haupt || !gruppe) { return; }
+            var felder = gruppe.querySelectorAll('input[type="checkbox"]');
+            function aktualisieren() {
+                var an = haupt.checked;
+                gruppe.style.opacity = an ? '' : '.6';
+                for (var i = 0; i < felder.length; i++) {
+                    felder[i].disabled = !an;
+                }
+            }
+            haupt.addEventListener('change', aktualisieren);
+            aktualisieren();
+        })();
+        </script>
+
+        <hr>
+
         <button type="submit" class="btn btn-primary"><?= t('Speichern') ?></button>
 
     </form>

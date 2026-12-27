@@ -100,6 +100,7 @@ $fussGefuellt = $fussBereich->getTotalBlocksInArea($c) > 0;
               <li><a href="<?= View::url('/datenschutz') ?>">Datenschutzerklärung</a></li>
               <li><?= $navHelfer->getLogInOutLink() ?></li>
             </ul>
+            <?= \EinfachBdP\Werkzeug::farbschemaUmschalterHtml() ?>
             <p class="bdp-fuss__hinweis">
               © <?= date('Y') ?> Musterstamm · Landesverband Muster ·
               Mitglied im Ring deutscher Pfadfinder*innenverbände (rdp)

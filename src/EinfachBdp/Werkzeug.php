@@ -297,4 +297,113 @@ class Werkzeug
 
         return $eintraege;
     }
+
+    /**
+     * Gibt den eingestellten Standard-Farbschema-Modus zurück.
+     * Mögliche Werte: 'auto' (Gerätestandard), 'hell', 'dunkel'.
+     */
+    public static function farbschemaModus(): string
+    {
+        $config = \Concrete\Core\Support\Facade\Application::getFacadeApplication()->make('config');
+        $modus = (string) $config->get('einfach_bdp.farbschema.modus', 'auto');
+
+        return in_array($modus, ['auto', 'hell', 'dunkel'], true) ? $modus : 'auto';
+    }
+
+    /**
+     * Ob Besucher*innen das Farbschema selbstständig überschreiben dürfen.
+     */
+    public static function farbschemaNutzerWechselAktiv(): bool
+    {
+        $config = \Concrete\Core\Support\Facade\Application::getFacadeApplication()->make('config');
+
+        return (bool) $config->get('einfach_bdp.farbschema.nutzer_wechsel', true);
+    }
+
+    /**
+     * Ob der überschreibende Dunkelmodus-Umschalter in der Fußzeile
+     * angezeigt werden soll.
+     */
+    public static function farbschemaUmschalterAktiv(): bool
+    {
+        if (!self::farbschemaNutzerWechselAktiv()) {
+            return false;
+        }
+        $config = \Concrete\Core\Support\Facade\Application::getFacadeApplication()->make('config');
+
+        return (bool) $config->get('einfach_bdp.farbschema.umschalter', true);
+    }
+
+    /**
+     * Ob das kompakte Sonne/Mond/Gerät-Symbol oben rechts in der
+     * Kopfzeile (Topbar) angezeigt werden soll.
+     */
+    public static function farbschemaKopfUmschalterAktiv(): bool
+    {
+        if (!self::farbschemaNutzerWechselAktiv()) {
+            return false;
+        }
+        $config = \Concrete\Core\Support\Facade\Application::getFacadeApplication()->make('config');
+
+        return (bool) $config->get('einfach_bdp.farbschema.kopf_umschalter', true);
+    }
+
+    /**
+     * HTML des animierten Sonne/Mond/Gerät-Umschalters für die Topbar.
+     */
+    public static function farbschemaKopfUmschalterHtml(): string
+    {
+        if (!self::farbschemaKopfUmschalterAktiv()) {
+            return '';
+        }
+
+        $titel = h(t('Farbschema umschalten'));
+
+        return '<button type="button" class="bdp-farbknopf" data-farbschema-zyklus aria-label="' . $titel . '" title="' . $titel . '">'
+            . '<span class="bdp-farbknopf__rahmen" aria-hidden="true">'
+            . '<svg class="bdp-farbknopf__ikon" data-farbicon="auto" viewBox="0 0 24 24" width="15" height="15" focusable="false">'
+            . '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5v2h3v2H8v-2h3v-2H6a2 2 0 0 1-2-2V6zm2 0v9h12V6H6z"/>'
+            . '</svg>'
+            . '<svg class="bdp-farbknopf__ikon" data-farbicon="hell" viewBox="0 0 24 24" width="15" height="15" focusable="false">'
+            . '<path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0-5h2v3h-2V2zm0 17h2v3h-2v-3zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zM18.36 4.22l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12zM6.34 16.24l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12z"/>'
+            . '</svg>'
+            . '<svg class="bdp-farbknopf__ikon" data-farbicon="dunkel" viewBox="0 0 24 24" width="15" height="15" focusable="false">'
+            . '<path d="M14.75 2.04A10 10 0 1 0 21.96 14.75 8 8 0 0 1 14.75 2.04z"/>'
+            . '</svg>'
+            . '</span>'
+            . '</button>';
+    }
+
+    /**
+     * HTML des kompakten Dunkelmodus-Umschalters für die Fußzeile.
+     */
+    public static function farbschemaUmschalterHtml(): string
+    {
+        if (!self::farbschemaUmschalterAktiv()) {
+            return '';
+        }
+
+        $label = h(t('Farbschema wählen'));
+        $tAuto = h(t('Auto'));
+        $tHell = h(t('Hell'));
+        $tDunkel = h(t('Dunkel'));
+        $aAuto = h(t('Gerätestandard verwenden'));
+        $aHell = h(t('Helles Design verwenden'));
+        $aDunkel = h(t('Dunkles Design verwenden'));
+
+        return '<div class="bdp-farbwahl" role="group" aria-label="' . $label . '" data-farbschema-umschalter>'
+            . '<button type="button" class="bdp-farbwahl__knopf" data-farbschema-wahl="auto" aria-pressed="true" title="' . $aAuto . '">'
+            . '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">'
+            . '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5v2h3v2H8v-2h3v-2H6a2 2 0 0 1-2-2V6zm2 0v9h12V6H6z"/>'
+            . '</svg><span>' . $tAuto . '</span></button>'
+            . '<button type="button" class="bdp-farbwahl__knopf" data-farbschema-wahl="hell" aria-pressed="false" title="' . $aHell . '">'
+            . '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">'
+            . '<path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0-5h2v3h-2V2zm0 17h2v3h-2v-3zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zM18.36 4.22l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12zM6.34 16.24l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12z"/>'
+            . '</svg><span>' . $tHell . '</span></button>'
+            . '<button type="button" class="bdp-farbwahl__knopf" data-farbschema-wahl="dunkel" aria-pressed="false" title="' . $aDunkel . '">'
+            . '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">'
+            . '<path d="M14.75 2.04A10 10 0 1 0 21.96 14.75 8 8 0 0 1 14.75 2.04z"/>'
+            . '</svg><span>' . $tDunkel . '</span></button>'
+            . '</div>';
+    }
 }

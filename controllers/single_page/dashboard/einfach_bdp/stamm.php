@@ -27,6 +27,11 @@ class Stamm extends DashboardPageController
         $this->set('topbarLinksListe', Werkzeug::liste($ctrl ? $ctrl->topbarLinks  : '[]'));
         $this->set('topbarRechtsListe',Werkzeug::liste($ctrl ? $ctrl->topbarRechts : '[]'));
         $this->set('bildDatei',        Werkzeug::datei($ctrl ? (int) $ctrl->logoDateifID : 0));
+        $config = $this->app->make('config');
+        $this->set('farbschemaModus',  Werkzeug::farbschemaModus());
+        $this->set('farbschemaNutzerWechsel', Werkzeug::farbschemaNutzerWechselAktiv());
+        $this->set('farbschemaUmschalter', (bool) $config->get('einfach_bdp.farbschema.umschalter', true));
+        $this->set('farbschemaKopfUmschalter', (bool) $config->get('einfach_bdp.farbschema.kopf_umschalter', true));
     }
 
     public function sichern()
@@ -41,6 +46,23 @@ class Stamm extends DashboardPageController
         }
 
         $post = $this->request->request;
+
+        // Theme-Farbschema speichern (unabhängig vom Kopfzeile-Block)
+        $modus = (string) $post->get('farbschemaModus', 'auto');
+        if (!in_array($modus, ['auto', 'hell', 'dunkel'], true)) {
+            $modus = 'auto';
+        }
+        $nutzerWechsel = (bool) $post->get('farbschemaNutzerWechsel', false);
+
+        $config = $this->app->make('config');
+        $config->save('einfach_bdp.farbschema.modus', $modus);
+        $config->save('einfach_bdp.farbschema.nutzer_wechsel', $nutzerWechsel);
+        // Die beiden Unter-Optionen nur überschreiben, wenn sie editierbar waren
+        // (disabled-Checkboxen werden im POST nicht mitgeschickt).
+        if ($nutzerWechsel) {
+            $config->save('einfach_bdp.farbschema.umschalter', (bool) $post->get('farbschemaUmschalter', false));
+            $config->save('einfach_bdp.farbschema.kopf_umschalter', (bool) $post->get('farbschemaKopfUmschalter', false));
+        }
 
         $daten = [
             'stammesname'  => trim((string) $post->get('stammesname', 'Musterstamm')),

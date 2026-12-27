@@ -20,15 +20,21 @@ $themePfad = $view->getThemePath();
 */
 $imEditmodus = is_object($c) && $c->isEditMode();
 $angemeldet = $app->make('Concrete\Core\User\User')->isRegistered();
+$farbschemaStandard = \EinfachBdP\Werkzeug::farbschemaModus();
+$umschalterAktiv = \EinfachBdP\Werkzeug::farbschemaUmschalterAktiv()
+    || \EinfachBdP\Werkzeug::farbschemaKopfUmschalterAktiv();
+$initialDunkel = $farbschemaStandard === 'dunkel';
 ?>
 <!doctype html>
 <html lang="<?= Localization::activeLanguage() ?>"
+      data-farbschema-standard="<?= h($farbschemaStandard) ?>"
+      <?= $initialDunkel ? 'data-farbschema="dunkel"' : '' ?>
       <?= $imEditmodus ? 'data-editmodus="1"' : '' ?>
       <?= $angemeldet ? 'data-angemeldet="1"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0E4278">
+    <meta name="theme-color" content="<?= $initialDunkel ? '#1F1F21' : '#0E4278' ?>">
 
     <?php
     // Tab-Symbol: die BdP-Klilie ist das Verbandszeichen und auf jeder BdP-Seite wiederzuerkennen.
@@ -53,8 +59,28 @@ $angemeldet = $app->make('Concrete\Core\User\User')->isRegistered();
     <?php
     // Markiert früh, dass JavaScript läuft. Alles, was ohne JS sichtbar
     // bleiben muss, hängt in main.css an dieser Klasse.
+    // Zusätzlich wird das Farbschema vor dem ersten Rendern gesetzt,
+    // damit kein weißes Aufblitzen im Dunkelmodus entsteht.
     ?>
-    <script>document.documentElement.className += ' hat-js';</script>
+    <script>
+    (function () {
+      var html = document.documentElement;
+      html.className += ' hat-js';
+      var standard = html.getAttribute('data-farbschema-standard') || 'auto';
+      var erlauben = <?= $umschalterAktiv ? 'true' : 'false' ?>;
+      var wahl = null;
+      if (erlauben) {
+        try { wahl = window.localStorage.getItem('bdp-farbschema'); } catch (e) {}
+      }
+      var modus = (wahl === 'hell' || wahl === 'dunkel') ? wahl : standard;
+      var dunkel = modus === 'dunkel'
+        || (modus === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      html.setAttribute('data-farbschema', dunkel ? 'dunkel' : 'hell');
+      html.setAttribute('data-farbschema-wahl', (wahl === 'hell' || wahl === 'dunkel') ? wahl : 'auto');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) { meta.setAttribute('content', dunkel ? '#1F1F21' : '#0E4278'); }
+    })();
+    </script>
 
     <?php
     /*
@@ -136,7 +162,14 @@ $angemeldet = $app->make('Concrete\Core\User\User')->isRegistered();
     ]);
     ?>
 </head>
-<body>
+<body<?= $initialDunkel ? ' class="bdp-darkmode" data-farbschema="dunkel"' : '' ?>>
+<script>
+(function () {
+  var dunkel = document.documentElement.getAttribute('data-farbschema') === 'dunkel';
+  document.body.classList.toggle('bdp-darkmode', dunkel);
+  document.body.setAttribute('data-farbschema', dunkel ? 'dunkel' : 'hell');
+})();
+</script>
 
 <a class="sprung-zum-inhalt" href="#inhalt">Direkt zum Inhalt</a>
 

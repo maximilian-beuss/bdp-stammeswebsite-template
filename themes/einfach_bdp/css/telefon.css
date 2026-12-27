@@ -69,7 +69,7 @@
   flex-direction: column;
   min-width: 6rem;
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   line-height: 1.2;
 }
 .bdp-telefon__rolle {
@@ -93,7 +93,7 @@
 
 .bdp-telefon__vorwahl {
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 
 
@@ -154,7 +154,7 @@
   display: inline-flex;
   align-items: center;
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   text-decoration: none;
   border-bottom: 2px solid var(--bdp-gelb);
   transition: border-bottom-width var(--zeit-kurz) var(--kurve);
@@ -191,8 +191,19 @@
   min-height: 1.4em;
 }
 .bdp-telefon__meldung--fehler {
-  color: var(--bdp-rot-dunkel);       /* 8,35:1 auf Weiß ✅ */
+  color: var(--c-rot-text);       /* 8,35:1 auf Weiß / 7,63:1 auf Dunkel ✅ */
   font-weight: 700;
+}
+
+/* Dunkelmodus: verdeckte Stellen und Rahmen bleiben klar sichtbar */
+:root[data-farbschema="dunkel"] .bdp-telefon__eintrag,
+body.bdp-darkmode .bdp-telefon__eintrag {
+  border-left-color: var(--bdp-gelb);
+}
+:root[data-farbschema="dunkel"] .bdp-telefon__form,
+body.bdp-darkmode .bdp-telefon__form {
+  background: var(--bdp-blau-hell);
+  opacity: .6;
 }
 
 

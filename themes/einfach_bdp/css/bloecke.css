@@ -113,18 +113,24 @@
 .bdp-abschnitt--gedaempft { background: var(--c-bg-gedaempft); }
 
 .bdp-abschnitt--sand {
-  background: var(--bdp-gelb-hell);
-  color: var(--c-text);
+  background: var(--c-sand-bg);
+  color: var(--c-sand-text);
 }
 
 .bdp-abschnitt--gelb {
   background: var(--bdp-gelb);
-  color: var(--bdp-blau);
+  color: var(--bdp-blau-dunkel);
 }
+.bdp-abschnitt--gelb h1,
+.bdp-abschnitt--gelb h2,
+.bdp-abschnitt--gelb h3,
+.bdp-abschnitt--gelb h4,
+.bdp-abschnitt--gelb h5,
+.bdp-abschnitt--gelb h6 { color: var(--bdp-blau-dunkel); }
 .bdp-abschnitt--gelb a:not(.btn) { color: var(--bdp-blau-dunkel); }
 
 .bdp-abschnitt--blau {
-  background: var(--bdp-blau);
+  background: var(--c-sektion-blau-bg);
   color: var(--bdp-weiss);
 }
 .bdp-abschnitt--blau h1,
@@ -210,7 +216,7 @@
    Nur das alleinstehende Ikon braucht eine eigene Angabe: Es erbt
    sonst die Fließtextfarbe und wäre auf Weiß schwarz statt blau. */
 .bdp-abschnitt > .bdp-abschnitt__ikon,
-.bdp-abschnitt > .container > .bdp-abschnitt__ikon { color: var(--bdp-blau); }
+.bdp-abschnitt > .container > .bdp-abschnitt__ikon { color: var(--c-ueberschrift); }
 
 .bdp-abschnitt--blau > .bdp-abschnitt__ikon,
 .bdp-abschnitt--blau > .container > .bdp-abschnitt__ikon { color: var(--bdp-gelb); }
@@ -326,7 +332,7 @@
   margin: 0 0 var(--sp-8);
   padding: var(--sp-4) var(--sp-6);
   border: 2px solid var(--stufe);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
 }
 
 .bdp-eckdaten__zeile { min-width: 0; }
@@ -345,13 +351,13 @@
 .bdp-eckdaten dd {
   margin: 2px 0 0;
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   overflow-wrap: anywhere;
 }
 
 /* Rot und Blau tragen genug Kontrast, um auch den Wert zu färben.
    Bei Gelb bleibt es beim Pfadiblau. */
-.bdp-eckdaten--ranger dd { color: var(--bdp-rot); }
+.bdp-eckdaten--ranger dd { color: var(--c-rot-text); }
 
 
 /* ============================================================
@@ -473,7 +479,7 @@
   --plyr-tooltip-color: var(--bdp-weiss);
   --plyr-tooltip-radius: 6px;
 
-  --plyr-menu-background: var(--bdp-weiss);
+  --plyr-menu-background: var(--c-bg-flaeche);
   --plyr-menu-color: var(--c-text);
   --plyr-menu-radius: 8px;
   --plyr-menu-arrow-color: var(--c-text-leise);
@@ -636,7 +642,7 @@
 }
 .bdp-galerie__stueck figcaption strong {
   display: block;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 
 /* --- ab hier: nur, wenn das Skript den Schalter aufgebaut hat --- */
@@ -862,7 +868,7 @@
   margin: 0;
   font-size: var(--fs-h6);
   line-height: 1.3;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 
 .bdp-etikett--gebraucht {
@@ -891,7 +897,7 @@
 
 .bdp-ware__preis {
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 
 .bdp-ware__bestellen {
@@ -900,7 +906,7 @@
   min-height: 32px;
   font-size: var(--fs-klein);
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   text-decoration: none;
   border-bottom: 2px solid var(--bdp-gelb);
 }
@@ -946,14 +952,14 @@
   transition: border-color var(--zeit-kurz) var(--kurve),
               color var(--zeit-kurz) var(--kurve);
 }
-.bdp-antrag__marke-knopf:hover { color: var(--bdp-blau); }
+.bdp-antrag__marke-knopf:hover { color: var(--c-link); }
 
 /* Erledigt und aktuell unterscheiden sich in der Farbe des Balkens.
    Damit Farbe nicht allein die Information trägt, wechselt bei der
    aktuellen Marke zusätzlich das Gewicht ✅ WCAG 1.4.1 */
 .bdp-antrag__marke-knopf[aria-current="step"] {
-  border-top-color: var(--bdp-blau);
-  color: var(--bdp-blau);
+  border-top-color: var(--c-link);
+  color: var(--c-ueberschrift);
   font-weight: 700;
 }
 .bdp-antrag__marke-knopf.ist-erledigt { border-top-color: var(--bdp-gelb); }
@@ -969,7 +975,7 @@
   color: var(--c-rahmen);
   font-size: 0;
 }
-.bdp-antrag__marke-knopf[aria-current="step"] .bdp-antrag__marke-zahl { color: var(--bdp-blau); }
+.bdp-antrag__marke-knopf[aria-current="step"] .bdp-antrag__marke-zahl { color: var(--c-link); }
 .bdp-antrag__marke-knopf.ist-erledigt .bdp-antrag__marke-zahl { color: var(--bdp-gelb); }
 
 .bdp-antrag__marke-text {
@@ -1059,7 +1065,7 @@
   margin-top: var(--sp-8);
   padding-top: var(--sp-6);
   background-image: repeating-linear-gradient(
-    90deg, var(--bdp-blau) 0 16px, transparent 16px 26px);
+    90deg, var(--c-link) 0 16px, transparent 16px 26px);
   background-repeat: no-repeat;
   background-position: 0 0;
   background-size: 100% 3px;
@@ -1134,7 +1140,7 @@
   border-top: 6px solid var(--bdp-gelb);
   padding: var(--sp-8);
   max-width: min(38rem, 92vw);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   color: var(--c-text);
 }
 .bdp-antrag__frage::backdrop { background: rgba(11, 35, 65, .7); }
@@ -1142,7 +1148,7 @@
 .bdp-antrag__frage-titel {
   margin: 0 0 var(--sp-4);
   font-size: var(--fs-h4);
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 
 .bdp-antrag__frage-text > :last-child { margin-bottom: 0; }
@@ -1184,17 +1190,18 @@
 .bdp-kal__ansicht {
   min-height: 40px;
   padding: 0 var(--sp-4);
-  border: 2px solid var(--bdp-blau);
-  background: var(--bdp-weiss);
-  color: var(--bdp-blau);
+  border: 2px solid var(--c-link);
+  background: var(--c-bg-flaeche);
+  color: var(--c-link);
   font: inherit;
   font-size: var(--fs-klein);
   font-weight: 700;
   cursor: pointer;
 }
 .bdp-kal__ansicht[aria-pressed="true"] {
-  background: var(--bdp-blau);
-  color: var(--bdp-weiss);          /* 10,15:1 ✅ */
+  background: var(--c-btn-primaer-bg);
+  border-color: var(--c-btn-primaer-bg);
+  color: var(--c-btn-primaer-text);          /* 10,15:1 ✅ */
 }
 
 /* --- Vor und zurück ------------------------------------------------ */
@@ -1207,7 +1214,7 @@
 .bdp-kal__zeitraum {
   min-width: 11ch;
   text-align: center;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 
 .bdp-kal__blaettern {
@@ -1215,8 +1222,8 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--bdp-blau);
-  background: var(--bdp-weiss);
+  border: 2px solid var(--c-link);
+  background: var(--c-bg-flaeche);
   cursor: pointer;
 }
 
@@ -1227,8 +1234,8 @@
   display: block;
   width: 9px;
   height: 9px;
-  border-right: 3px solid var(--bdp-blau);
-  border-bottom: 3px solid var(--bdp-blau);
+  border-right: 3px solid var(--c-link);
+  border-bottom: 3px solid var(--c-link);
 }
 [data-kal-zurueck] > span { transform: rotate(135deg); margin-left: 3px; }
 [data-kal-vor] > span     { transform: rotate(-45deg); margin-right: 3px; }
@@ -1238,7 +1245,7 @@
   padding: 0 var(--sp-4);
   border: 0;
   background: var(--bdp-gelb);
-  color: var(--bdp-blau);
+  color: var(--bdp-blau-dunkel);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -1311,7 +1318,7 @@
 }
 
 .bdp-kal__wochentag {
-  background: var(--bdp-blau);
+  background: var(--c-topbar-bg);
   color: var(--bdp-weiss);
   padding: var(--sp-2);
   font-size: var(--fs-winzig);
@@ -1322,7 +1329,7 @@
 }
 
 .bdp-kal__tag {
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   min-height: 104px;
   padding: var(--sp-1);
   display: flex;
@@ -1343,7 +1350,7 @@
 .bdp-kal__tag--wochenende { background: var(--c-bg-gedaempft); }
 .bdp-kal__tag--ferien {
   background-image: repeating-linear-gradient(
-    45deg, rgba(169, 187, 206, .5) 0 4px, transparent 4px 9px);
+    45deg, var(--c-kal-ferien) 0 4px, transparent 4px 9px);
 }
 /* Neutrales Grau und Gegenrichtung statt Gelb: Gelb gehört der
    Wölflingsstufe. Ferien und Feiertag unterscheiden sich jetzt an
@@ -1351,11 +1358,11 @@
    bleiben damit außerhalb der vier Stufenfarben. */
 .bdp-kal__tag--feiertag {
   background-image: repeating-linear-gradient(
-    -45deg, rgba(85, 89, 91, .22) 0 4px, transparent 4px 9px);
+    -45deg, var(--c-kal-feiertag) 0 4px, transparent 4px 9px);
 }
 /* Tage aus dem Vor- oder Folgemonat bleiben zurückhaltend, auch
    wenn sie frei sind. */
-.bdp-kal__tag--fremd.bdp-kal__tag--wochenende { background: #eceff2; }
+.bdp-kal__tag--fremd.bdp-kal__tag--wochenende { background: var(--c-kal-fremd-we); }
 
 .bdp-kal__zahl {
   font-size: var(--fs-winzig);
@@ -1363,7 +1370,7 @@
   color: var(--c-text-leise);
   padding: 2px;
 }
-.bdp-kal__tag--heute .bdp-kal__zahl { color: var(--bdp-blau); }
+.bdp-kal__tag--heute .bdp-kal__zahl { color: var(--c-link); }
 
 /* Der Titel darf abgeschnitten werden, die Tageszählung nicht.
 
@@ -1395,7 +1402,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.bdp-kal__marke:hover { background: var(--bdp-blau-hell); }
+.bdp-kal__marke:hover { background: color-mix(in srgb, var(--stufe, #0E4278) 28%, var(--c-kal-mix-basis)); }
 
 /* Bei mehrtägigen Terminen der wievielte Tag. Kleiner und blasser
    als der Titel: Es ist eine Fußnote, keine zweite Überschrift. */
@@ -1442,7 +1449,7 @@
 .bdp-kal__mehrmarke {
   border: 0;
   background: none;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   font: inherit;
   font-size: var(--fs-winzig);
   font-weight: 700;
@@ -1494,7 +1501,7 @@
 .bdp-kal__monatstitel {
   margin: 0 0 var(--sp-2);
   font-size: var(--fs-h6);
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   position: sticky;
   top: 0;
   background: var(--c-bg);
@@ -1526,7 +1533,7 @@
   align-items: center;
   gap: var(--sp-1);
   padding-left: 4px;
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   font-size: var(--fs-winzig);
   line-height: 1;
   color: var(--c-text-leise);
@@ -1549,17 +1556,17 @@
 .bdp-kal__tagzeile--wochenende { background: var(--c-bg-gedaempft); }
 .bdp-kal__tagzeile--ferien {
   background-image: repeating-linear-gradient(
-    45deg, rgba(169, 187, 206, .55) 0 4px, transparent 4px 9px);
+    45deg, var(--c-kal-ferien) 0 4px, transparent 4px 9px);
 }
 .bdp-kal__tagzeile--feiertag {
   background-image: repeating-linear-gradient(
-    -45deg, rgba(85, 89, 91, .22) 0 4px, transparent 4px 9px);
+    -45deg, var(--c-kal-feiertag) 0 4px, transparent 4px 9px);
 }
 
 .bdp-kal__tagzeile--heute {
   outline: 2px solid var(--bdp-gelb);
   outline-offset: -2px;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   font-weight: 700;
   z-index: 1;
 }
@@ -1577,7 +1584,7 @@
   padding: 2px 4px;
   border: 0;
   border-left: 3px solid var(--stufe, var(--bdp-blau));
-  background: color-mix(in srgb, var(--stufe, #0E4278) 16%, white);
+  background: color-mix(in srgb, var(--stufe, #0E4278) 20%, var(--c-kal-mix-basis));
   color: var(--c-text);
   font: inherit;
   font-size: var(--fs-winzig);
@@ -1586,7 +1593,7 @@
   cursor: pointer;
 }
 .bdp-kal__balken:hover {
-  background: color-mix(in srgb, var(--stufe, #0E4278) 30%, white);
+  background: color-mix(in srgb, var(--stufe, #0E4278) 36%, var(--c-kal-mix-basis));
 }
 
 /* Browser ohne color-mix bekommen eine schlichte helle Fläche.
@@ -1643,7 +1650,7 @@
   display: block;
   font-size: var(--fs-klein);
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-link);
 }
 
 .bdp-kal__was {
@@ -1694,13 +1701,13 @@
   margin: var(--sp-2) 0;
   font-size: var(--fs-klein);
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 .bdp-kal__heutemarke > span {
   flex: 0 0 auto;
   padding: 4px var(--sp-3);
   background: var(--bdp-gelb);
-  color: var(--bdp-blau);          /* 7,00:1 ✅ */
+  color: var(--bdp-blau-dunkel);          /* 10,87:1 ✅ */
 }
 .bdp-kal__heutemarke::after {
   content: "";
@@ -1716,13 +1723,13 @@
   border-top: 6px solid var(--stufe, var(--bdp-blau));
   padding: var(--sp-6);
   max-width: min(34rem, 92vw);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   color: var(--c-text);
 }
 .bdp-kal__fenster::backdrop { background: rgba(11, 35, 65, .7); }
 
 .bdp-kal__fenster-titel { margin: 0 0 var(--sp-2); font-size: var(--fs-h4); }
-.bdp-kal__fenster-wann { font-weight: 700; color: var(--bdp-blau); }
+.bdp-kal__fenster-wann { font-weight: 700; color: var(--c-link); }
 .bdp-kal__fenster-zu { margin-top: var(--sp-6); }
 
 /* --- Abo ------------------------------------------------------------- */
@@ -1791,7 +1798,7 @@
   font: inherit;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   cursor: pointer;
   text-align: left;
   background-image: repeating-linear-gradient(
@@ -1800,7 +1807,7 @@
   background-position: 0 100%;
   background-size: 100% 3px;
 }
-.bdp-konto__wert:hover { color: var(--bdp-blau-dunkel); background-size: 100% 4px; }
+.bdp-konto__wert:hover { color: var(--c-link-hover); background-size: 100% 4px; }
 
 .bdp-konto__tipp {
   margin: 0;
@@ -1813,7 +1820,7 @@
   border-top: 6px solid var(--bdp-gelb);
   padding: var(--sp-8);
   max-width: min(34rem, 94vw);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   color: var(--c-text);
 }
 .bdp-konto__fenster::backdrop { background: rgba(11, 35, 65, .7); }
@@ -1821,7 +1828,7 @@
 .bdp-konto__fenster-titel {
   margin: 0 0 var(--sp-2);
   font-size: var(--fs-h4);
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 .bdp-konto__fenster-text {
   margin: 0 0 var(--sp-6);
@@ -1830,10 +1837,13 @@
 }
 
 /* Der GiroCode steht als SVG direkt im HTML — er wird aus den
-   Feldern des Blocks gerechnet, damit er nicht veralten kann. */
+   Feldern des Blocks gerechnet, damit er nicht veralten kann.
+   Immer auf weißem Grund, damit Banking-Apps ihn sicher lesen. */
 .bdp-konto__qr {
   display: block;
   width: 220px;
+  padding: var(--sp-2);
+  background: #FFFFFF;
   margin: 0 auto var(--sp-6);
   border: 1px solid var(--c-rahmen);
 }
@@ -1896,7 +1906,7 @@
   border-top: 6px solid var(--bdp-gelb);
   padding: var(--sp-8);
   max-width: min(38rem, 94vw);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   color: var(--c-text);
 }
 .bdp-kal__abofenster::backdrop { background: rgba(11, 35, 65, .7); }
@@ -1904,7 +1914,7 @@
 .bdp-kal__abofenster-titel {
   margin: 0 0 var(--sp-2);
   font-size: var(--fs-h4);
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 .bdp-kal__abofenster-text {
   margin: 0 0 var(--sp-6);
@@ -1920,17 +1930,18 @@
 }
 .bdp-kal__abowahl-knopf {
   padding: 6px 12px;
-  border: 2px solid var(--bdp-blau);
-  background: var(--bdp-weiss);
-  color: var(--bdp-blau);
+  border: 2px solid var(--c-link);
+  background: var(--c-bg-flaeche);
+  color: var(--c-link);
   font: inherit;
   font-size: var(--fs-klein);
   font-weight: 700;
   cursor: pointer;
 }
 .bdp-kal__abowahl-knopf[aria-pressed="true"] {
-  background: var(--bdp-blau);
-  color: var(--bdp-weiss);
+  background: var(--c-btn-primaer-bg);
+  border-color: var(--c-btn-primaer-bg);
+  color: var(--c-btn-primaer-text);
 }
 
 .bdp-kal__abowege {
@@ -1964,7 +1975,7 @@ a.bdp-kal__aboweg:focus-visible .bdp-kal__aboweg-text { color: rgba(255, 255, 25
 .bdp-kal__aboweg-name {
   display: block;
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 .bdp-kal__aboweg-text {
   display: block;
@@ -1984,7 +1995,8 @@ a.bdp-kal__aboweg:focus-visible .bdp-kal__aboweg-text { color: rgba(255, 255, 25
   min-width: 0;
   padding: var(--sp-2);
   border: 2px solid var(--c-rahmen);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
+  color: var(--c-text);
   font: inherit;
   font-size: var(--fs-klein);
 }
@@ -2548,4 +2560,47 @@ a.bdp-kal__aboweg:focus-visible .bdp-kal__aboweg-text { color: rgba(255, 255, 25
   .bdp-fs-dialog__overlay,
   .bdp-fs-show__pfeil,
   .bdp-fs-show__text { transition: none; animation: none; }
+}
+
+/* ============================================================
+   Dunkelmodus-Anpassungen für Blöcke
+   ============================================================ */
+:root[data-farbschema="dunkel"] .bdp-galerie__stueck.ist-bereit figcaption,
+body.bdp-darkmode .bdp-galerie__stueck.ist-bereit figcaption {
+  background: rgba(40, 41, 44, .96);
+  color: var(--c-text);
+}
+:root[data-farbschema="dunkel"] .bdp-abschnitt--sand,
+body.bdp-darkmode .bdp-abschnitt--sand {
+  border-top: 2px solid var(--bdp-gelb);
+}
+:root[data-farbschema="dunkel"] .bdp-abschnitt--sand h1,
+:root[data-farbschema="dunkel"] .bdp-abschnitt--sand h2,
+:root[data-farbschema="dunkel"] .bdp-abschnitt--sand h3,
+body.bdp-darkmode .bdp-abschnitt--sand h1,
+body.bdp-darkmode .bdp-abschnitt--sand h2,
+body.bdp-darkmode .bdp-abschnitt--sand h3 {
+  color: var(--bdp-gelb);
+}
+:root[data-farbschema="dunkel"] .bdp-abschnitt--blau,
+body.bdp-darkmode .bdp-abschnitt--blau {
+  border-block: 1px solid rgba(169, 187, 206, .18);
+}
+:root[data-farbschema="dunkel"] .bdp-kal__fenster::backdrop,
+:root[data-farbschema="dunkel"] .bdp-konto__fenster::backdrop,
+:root[data-farbschema="dunkel"] .bdp-kal__abofenster::backdrop,
+:root[data-farbschema="dunkel"] .bdp-antrag__frage::backdrop,
+body.bdp-darkmode .bdp-kal__fenster::backdrop,
+body.bdp-darkmode .bdp-konto__fenster::backdrop,
+body.bdp-darkmode .bdp-kal__abofenster::backdrop,
+body.bdp-darkmode .bdp-antrag__frage::backdrop {
+  background: rgba(0, 0, 0, .78);
+}
+:root[data-farbschema="dunkel"] .bdp-kal__balken,
+body.bdp-darkmode .bdp-kal__balken {
+  background: color-mix(in srgb, var(--stufe, #7AB8F5) 24%, var(--c-kal-mix-basis));
+}
+:root[data-farbschema="dunkel"] .bdp-kal__balken:hover,
+body.bdp-darkmode .bdp-kal__balken:hover {
+  background: color-mix(in srgb, var(--stufe, #7AB8F5) 38%, var(--c-kal-mix-basis));
 }

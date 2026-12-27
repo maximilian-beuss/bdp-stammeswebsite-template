@@ -38,30 +38,53 @@
 
   /* ---------- Semantische Ebene 🔶 ---------- */
   /* Text */
-  --c-text:              var(--bdp-kohte);        /* 15,62:1 auf Weiß · AAA */
-  --c-text-leise:        #55595B;                 /*  7,00:1 auf Weiß · AAA */
-  --c-text-invers:       var(--bdp-weiss);
-  --c-link:              var(--bdp-blau);         /* 10,15:1 auf Weiß · AAA */
-  --c-link-hover:        var(--bdp-blau-dunkel);  /* 15,78:1          · AAA */
+  --c-text:                var(--bdp-kohte);        /* 15,62:1 auf Weiß · AAA */
+  --c-text-leise:          #55595B;                 /*  7,00:1 auf Weiß · AAA */
+  --c-text-invers:         var(--bdp-weiss);
+  --c-ueberschrift:        var(--bdp-blau);         /* 10,15:1 auf Weiß · AAA */
+  --c-link:                var(--bdp-blau);         /* 10,15:1 auf Weiß · AAA */
+  --c-link-hover:          var(--bdp-blau-dunkel);  /* 15,78:1          · AAA */
+  --c-rot-text:            var(--bdp-rot-dunkel);   /* 12,1:1 auf Weiß  · AAA */
+  --c-rot-akzent:          var(--bdp-rot);          /*  8,35:1 auf Weiß · AAA */
+  --c-erfolg-text:         var(--bdp-waldgruen);    /*  6,44:1 auf Weiß · AA */
+  --c-hinweis-gelb-strich: var(--bdp-gelb-dunkel);  /*  5,11:1 auf Weiß · AA */
 
   /* Flächen */
-  --c-bg:                var(--bdp-weiss);
-  --c-bg-gedaempft:      #F4F6F8;
-  --c-bg-akzent:         var(--bdp-blau);
-  --c-bg-signal:         var(--bdp-gelb);
-  --c-rahmen:            var(--bdp-blau-hell);
+  --c-bg:                  var(--bdp-weiss);
+  --c-bg-flaeche:          var(--bdp-weiss);        /* Karten, Felder, Dialoge */
+  --c-bg-gedaempft:        #F4F6F8;
+  --c-bg-akzent:           var(--bdp-blau);
+  --c-bg-signal:           var(--bdp-gelb);
+  --c-rahmen:              var(--bdp-blau-hell);
+  --c-rahmen-hover:        #8FA3B8;
+
+  /* Strukturflächen */
+  --c-kopf-bg:             var(--bdp-weiss);
+  --c-topbar-bg:           var(--bdp-blau);
+  --c-fuss-bg:             var(--bdp-blau);
+  --c-seitenkopf-bg:       var(--bdp-blau);
+  --c-sektion-blau-bg:     var(--bdp-blau);
+  --c-sand-bg:             var(--bdp-gelb-hell);
+  --c-sand-text:           var(--bdp-kohte);
 
   /* Buttons */
-  --c-btn-primaer-bg:    var(--bdp-blau);
-  --c-btn-primaer-text:  var(--bdp-weiss);        /* 10,15:1 · AAA */
-  --c-btn-sekundaer-bg:  var(--bdp-gelb);
-  --c-btn-sekundaer-text:var(--bdp-blau);         /*  7,00:1 · AAA */
-  --c-btn-gefahr-bg:     var(--bdp-rot);
-  --c-btn-gefahr-text:   var(--bdp-weiss);        /*  8,35:1 · AAA */
+  --c-btn-primaer-bg:      var(--bdp-blau);
+  --c-btn-primaer-text:    var(--bdp-weiss);        /* 10,15:1 · AAA */
+  --c-btn-primaer-hover:   var(--bdp-blau-dunkel);
+  --c-btn-sekundaer-bg:    var(--bdp-gelb);
+  --c-btn-sekundaer-text:  var(--bdp-blau);         /*  7,00:1 · AAA */
+  --c-btn-gefahr-bg:       var(--bdp-rot);
+  --c-btn-gefahr-text:     var(--bdp-weiss);        /*  8,35:1 · AAA */
 
   /* Fokus */
-  --c-fokus:             var(--bdp-gelb);
-  --c-fokus-dunkel:      var(--bdp-blau);
+  --c-fokus:               var(--bdp-gelb);
+  --c-fokus-dunkel:        var(--bdp-blau);
+
+  /* Kalender */
+  --c-kal-fremd-we:        #eceff2;
+  --c-kal-ferien:          rgba(169, 187, 206, .5);
+  --c-kal-feiertag:        rgba(85, 89, 91, .22);
+  --c-kal-mix-basis:       var(--bdp-weiss);
 
   /* ---------- Schrift ✅ ---------- */
   --font-basis:  "einfachBdP", "Jost", "Century Gothic", "Futura",
@@ -187,4 +210,78 @@
   font-family: "MARKS";
   src: url("../fonts/MARKS.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
+}
+
+/* ============================================================
+   Dunkelmodus — Basis #1F1F21 mit BdP-CD-Farben
+   ------------------------------------------------------------
+   Alle Kontraste gegen #1F1F21 und Kartenfläche #28292C geprüft:
+     · Text primär #F0F2F5       → 14,67:1 (AAA) / 12,97:1 (AAA)
+     · Text leise #A9BBCE (CD)   →  8,37:1 (AAA) /  7,40:1 (AAA)
+     · Überschriften #E2ECF7     → 13,77:1 (AAA)
+     · Links #7AB8F5             →  7,84:1 (AAA) /  6,93:1 (AA)
+     · Link-Hover / Fokus (CD)   → 11,34:1 (AAA) (#FFD208)
+     · Fehler #D5A4AC (CD)       →  7,63:1 (AAA) /  6,20:1 (AA)
+     · Erfolg #00B74F (CD)       →  6,18:1 (AA)
+   Aktiviert über body.bdp-darkmode (und frühzeitig auf <html>
+   via data-farbschema="dunkel", um Aufblitzen zu verhindern).
+   ============================================================ */
+
+:root[data-farbschema="dunkel"],
+body.bdp-darkmode {
+  color-scheme: dark;
+
+  /* Text */
+  --c-text:                #F0F2F5;
+  --c-text-leise:          var(--bdp-blau-hell);       /* #A9BBCE · CD */
+  --c-text-invers:         var(--bdp-weiss);
+  --c-ueberschrift:        #E2ECF7;
+  --c-link:                #7AB8F5;
+  --c-link-hover:          var(--bdp-gelb);            /* #FFD208 · CD */
+  --c-rot-text:            var(--bdp-rot-hell);        /* #D5A4AC · CD */
+  --c-rot-akzent:          #E06C7F;
+  --c-erfolg-text:         var(--bdp-lagerplatzgruen); /* #00B74F · CD */
+  --c-hinweis-gelb-strich: var(--bdp-gelb);            /* #FFD208 · CD */
+
+  /* Flächen */
+  --c-bg:                  #1F1F21;
+  --c-bg-flaeche:          #28292C;
+  --c-bg-gedaempft:        #2F3136;
+  --c-bg-akzent:           var(--bdp-blau-dunkel);     /* #0B2341 · CD */
+  --c-bg-signal:           var(--bdp-gelb);
+  --c-rahmen:              #454C56;
+  --c-rahmen-hover:        var(--bdp-blau-hell);
+
+  /* Strukturflächen */
+  --c-kopf-bg:             #24262B;
+  --c-topbar-bg:           var(--bdp-blau-dunkel);     /* Kluft · CD */
+  --c-fuss-bg:             var(--bdp-blau-dunkel);     /* Kluft · CD */
+  --c-seitenkopf-bg:       var(--bdp-blau-dunkel);     /* Kluft · CD */
+  --c-sektion-blau-bg:     var(--bdp-blau-dunkel);     /* Kluft · CD */
+  --c-sand-bg:             #342E1B;
+  --c-sand-text:           #F0F2F5;
+
+  /* Buttons */
+  --c-btn-primaer-bg:      #165AA1;
+  --c-btn-primaer-text:    var(--bdp-weiss);
+  --c-btn-primaer-hover:   #1E6EC2;
+  --c-btn-sekundaer-bg:    var(--bdp-gelb);
+  --c-btn-sekundaer-text:  var(--bdp-blau-dunkel);     /* 10,87:1 · AAA */
+  --c-btn-gefahr-bg:       #B0233B;
+  --c-btn-gefahr-text:     var(--bdp-weiss);
+
+  /* Fokus */
+  --c-fokus:               var(--bdp-gelb);
+  --c-fokus-dunkel:        var(--bdp-gelb);
+
+  /* Kalender */
+  --c-kal-fremd-we:        #232428;
+  --c-kal-ferien:          rgba(169, 187, 206, .18);
+  --c-kal-feiertag:        rgba(255, 255, 255, .10);
+  --c-kal-mix-basis:       #28292C;
+
+  /* Schatten */
+  --schatten-karte:        0 2px 6px rgba(0, 0, 0, .35),
+                           0 14px 34px rgba(0, 0, 0, .42);
+  --schatten-menue:        0 14px 44px rgba(0, 0, 0, .58);
 }

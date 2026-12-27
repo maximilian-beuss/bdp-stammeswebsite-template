@@ -110,6 +110,8 @@ $ikon = function ($name) {
         </ul>
     <?php } ?>
 
+    <?= \EinfachBdP\Werkzeug::farbschemaUmschalterHtml() ?>
+
     <?php if (trim($schlussText) !== '') { ?>
         <p class="bdp-fuss__hinweis"><?= h($schlussText) ?></p>
     <?php } ?>

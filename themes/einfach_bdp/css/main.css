@@ -152,7 +152,7 @@ h1, h2, h3, h4, h5, h6 {
   hyphens: auto;
 
   margin: 0 0 var(--sp-4);
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   text-transform: none;      /* ✅ Headlines nie in Versalien */
   text-wrap: balance;
 }
@@ -191,7 +191,7 @@ blockquote {
   padding: var(--sp-2) 0 var(--sp-2) var(--sp-6);
   font-size: var(--fs-h4);
   line-height: 1.4;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   font-style: italic;
 }
 
@@ -210,7 +210,7 @@ strong, b { font-weight: 700; }
   letter-spacing: .14em;
   font-size: var(--fs-klein);
   line-height: 1.2;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 .bdp-akzent--blau-hell { color: var(--bdp-blau-hell); }
 .bdp-akzent--gelb      { color: var(--bdp-gelb); }
@@ -235,7 +235,7 @@ table th, table td {
   border-bottom: 1px solid var(--c-rahmen);
   vertical-align: top;
 }
-table th { color: var(--bdp-blau); font-weight: 700; }
+table th { color: var(--c-ueberschrift); font-weight: 700; }
 table tbody tr:hover { background: var(--c-bg-gedaempft); }
 .tabelle-scroll { overflow-x: auto; margin-bottom: var(--sp-6); }
 
@@ -275,7 +275,7 @@ table tbody tr:hover { background: var(--c-bg-gedaempft); }
   border: 0;
   margin: var(--sp-12) 0;
   background-image: repeating-linear-gradient(
-    90deg, var(--bdp-blau) 0 20px, transparent 20px 32px);
+    90deg, var(--c-link) 0 20px, transparent 20px 32px);
 }
 
 /* Headline mit Strich darunter — CD-Muster „Linie hebt Headline hervor" ✅
@@ -421,7 +421,7 @@ a:hover { color: var(--c-link-hover); }
 .btn:hover,
 .ccm-form input[type="submit"]:hover,
 .ccm-form button[type="submit"]:hover {
-  background: var(--bdp-blau-dunkel);
+  background: var(--c-btn-primaer-hover);
   color: var(--c-btn-primaer-text);
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(11, 35, 65, .22);
@@ -433,17 +433,17 @@ a:hover { color: var(--c-link-hover); }
   background: var(--c-btn-sekundaer-bg);
   color: var(--c-btn-sekundaer-text);
 }
-.btn--gelb:hover { background: var(--bdp-gelb-hell); color: var(--bdp-blau); }
+.btn--gelb:hover { background: var(--bdp-gelb-hell); color: var(--bdp-blau-dunkel); }
 
 .btn--rot { background: var(--c-btn-gefahr-bg); color: var(--c-btn-gefahr-text); }
 .btn--rot:hover { background: var(--bdp-rot-dunkel); }
 
 .btn--linie {
   background: transparent;
-  border-color: var(--bdp-blau);
-  color: var(--bdp-blau);
+  border-color: var(--c-link);
+  color: var(--c-link);
 }
-.btn--linie:hover { background: var(--bdp-blau); color: var(--bdp-weiss); }
+.btn--linie:hover { background: var(--c-btn-primaer-bg); border-color: var(--c-btn-primaer-bg); color: var(--c-btn-primaer-text); }
 
 /* Auf dunklem Grund ist der Umriss-Knopf kein Umriss mehr.
 
@@ -505,7 +505,7 @@ a:hover { color: var(--c-link-hover); }
 .bdp-topbar {
   position: relative;
   z-index: 10;
-  background: var(--bdp-blau);
+  background: var(--c-topbar-bg);
   color: var(--bdp-weiss);
   font-size: var(--fs-winzig);
   letter-spacing: .09em;
@@ -543,7 +543,7 @@ a:hover { color: var(--c-link-hover); }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--bdp-weiss);
+  background: var(--c-kopf-bg);
   transition: box-shadow var(--zeit-mittel) var(--kurve);
 }
 .bdp-kopf.ist-gescrollt { box-shadow: 0 2px 14px rgba(11, 35, 65, .12); }
@@ -590,7 +590,7 @@ a:hover { color: var(--c-link-hover); }
 .bdp-logo__name {
   font-weight: 900;
   font-size: 1.125rem;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   letter-spacing: -.01em;
 }
 .bdp-logo__zusatz {
@@ -606,12 +606,12 @@ a:hover { color: var(--c-link-hover); }
   padding: 0 13px 0 11px;
   border-radius: 18px;
   background: rgba(14,66,120,.12);
-  color: var(--bdp-blau);
+  color: var(--c-link);
   font-size: 20px;
   text-decoration: none;
   flex-shrink: 0;
   margin-left: 10px;
-  border: 1.5px solid rgba(14,66,120,.35);
+  border: 1.5px solid var(--c-rahmen);
   white-space: nowrap;
   transition: background .15s, border-color .15s;
 }
@@ -660,7 +660,7 @@ a:hover { color: var(--c-link-hover); }
 .bdp-nav__link {
   display: block;
   padding: var(--sp-3) 0;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -687,7 +687,7 @@ a:hover { color: var(--c-link-hover); }
   margin: 0;
   padding: var(--sp-4) var(--sp-6);
   list-style: none;
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   box-shadow: var(--schatten-menue);
   border-radius: 0 0 var(--radius) var(--radius);
   opacity: 0;
@@ -802,7 +802,7 @@ a:hover { color: var(--c-link-hover); }
 
 .bdp-nav--baum a:hover,
 .bdp-nav--baum a:focus-visible {
-  color: var(--bdp-rot);
+  color: var(--c-rot-akzent);
   text-decoration: none;
 }
 
@@ -811,7 +811,7 @@ a:hover { color: var(--c-link-hover); }
 .bdp-nav--baum .bdp-nav__unter a[aria-current="page"],
 .bdp-nav--baum .bdp-nav__link[aria-current="page"] {
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
 }
 .bdp-nav--baum .bdp-nav__unter a { color: var(--c-text-leise); }
 
@@ -823,7 +823,7 @@ a:hover { color: var(--c-link-hover); }
    keine Bedeutungsträgerin ✅ WCAG 1.4.1 */
 .bdp-nav--baum .bdp-nav__punkt:hover a,
 .bdp-nav--baum .bdp-nav__punkt:focus-within a {
-  color: var(--bdp-rot);
+  color: var(--c-rot-akzent);
 }
 
 /* Der Pfeil, der im Untermenü sonst beim Überfahren mitläuft. */
@@ -871,7 +871,7 @@ a:hover { color: var(--c-link-hover); }
   text-decoration: none;
   /* gestrichelte blaue Trennlinie zwischen den Einträgen ✅ Vorlage */
   background-image: repeating-linear-gradient(
-    90deg, var(--bdp-blau) 0 16px, transparent 16px 27px);
+    90deg, var(--c-link) 0 16px, transparent 16px 27px);
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 100% 3px;
@@ -880,7 +880,7 @@ a:hover { color: var(--c-link-hover); }
 .bdp-nav__unter-titel {
   display: block;
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   transition: transform var(--zeit-kurz) var(--kurve);
 }
 .bdp-nav__unter a:hover .bdp-nav__unter-titel { transform: translateX(4px); }
@@ -903,7 +903,7 @@ a:hover { color: var(--c-link-hover); }
 .bdp-burger span {
   display: block;
   height: 3px;
-  background: var(--bdp-blau);
+  background: var(--c-ueberschrift);
   border-radius: 2px;
   transition: transform var(--zeit-mittel) var(--kurve),
               opacity   var(--zeit-kurz)  var(--kurve);
@@ -964,7 +964,7 @@ a:hover { color: var(--c-link-hover); }
     padding: 0;
     align-items: center;
     border-radius: 50%;
-    background: var(--bdp-weiss);
+    background: var(--c-bg-flaeche);
     box-shadow: 0 2px 10px rgba(11, 35, 65, .18);
   }
   /* Ohne Breitenbegrenzung wären die Balken so breit wie der Knopf,
@@ -981,7 +981,7 @@ a:hover { color: var(--c-link-hover); }
        Vorher hielt das Menü die gesamte Kopfzeile frei — 125 px, in
        denen nichts stand. */
     padding: calc(var(--sp-2) + 44px + var(--sp-3)) var(--gutter) var(--sp-6);
-    background: var(--bdp-weiss);
+    background: var(--c-bg-flaeche);
     overflow-y: auto;
     /* Am Ende der Liste nicht die Seite darunter mitziehen. */
     overscroll-behavior: contain;
@@ -1132,7 +1132,7 @@ a:hover { color: var(--c-link-hover); }
   /* Die Seite, auf der man steht: fett und in Pfadiblau — 10,15:1 ✅ */
   .bdp-nav__unter a[aria-current="page"] .bdp-nav__unter-titel {
     font-weight: 700;
-    color: var(--bdp-blau);
+    color: var(--c-link);
   }
 
   /* Im Bearbeitungsmodus gibt es kein Overlay: Der Baum steht auch auf
@@ -1176,7 +1176,7 @@ a:hover { color: var(--c-link-hover); }
   }
   .bdp-nav--baum .bdp-nav__unter .bdp-nav__unter-titel {
     font-weight: 700;
-    color: var(--bdp-blau);
+    color: var(--c-ueberschrift);
   }
 }
 
@@ -1456,7 +1456,7 @@ body.menue-offen { overflow: hidden; }
 .bdp-seitenkopf {
   position: relative;
   z-index: 20;
-  background: var(--bdp-blau);
+  background: var(--c-seitenkopf-bg);
   color: var(--bdp-weiss);
   padding-block: var(--sp-16) var(--sp-16);
 }
@@ -1494,7 +1494,7 @@ body.menue-offen { overflow: hidden; }
 .bdp-sektion--eng { padding-block: var(--sp-12); }
 .bdp-sektion--gedaempft { background: var(--c-bg-gedaempft); }
 .bdp-sektion--blau {
-  background: var(--bdp-blau);
+  background: var(--c-sektion-blau-bg);
   color: var(--bdp-weiss);
 }
 .bdp-sektion--blau h1, .bdp-sektion--blau h2, .bdp-sektion--blau h3 { color: var(--bdp-gelb); }
@@ -1547,7 +1547,7 @@ div.bdp-kachel { cursor: default; }
 .bdp-kachel {
   display: flex;
   flex-direction: column;
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--schatten-karte);
@@ -1568,7 +1568,7 @@ a.bdp-kachel:hover {
 }
 a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
 .bdp-kachel__inhalt { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; }
-.bdp-kachel__titel { font-size: var(--fs-h5); font-weight: 900; color: var(--bdp-blau); margin: 0; }
+.bdp-kachel__titel { font-size: var(--fs-h5); font-weight: 900; color: var(--c-ueberschrift); margin: 0; }
 .bdp-kachel__text { color: var(--c-text-leise); font-size: var(--fs-klein); margin: 0; }
 .bdp-kachel__fuss { margin-top: auto; padding-top: var(--sp-4); }
 
@@ -1586,7 +1586,7 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
 }
 .bdp-etikett--blau { background: var(--bdp-blau); color: var(--bdp-weiss); }
 .bdp-etikett--rot  { background: var(--bdp-rot);  color: var(--bdp-weiss); }
-.bdp-etikett--linie { background: transparent; border: 2px solid var(--bdp-blau); color: var(--bdp-blau); }
+.bdp-etikett--linie { background: transparent; border: 2px solid var(--c-link); color: var(--c-link); }
 
 /* --- Berichte (Kachelliste & Startseiten-Vorschau) ----------------
    Auf /aktionen/berichte liegt der Seitenlisten-Block im Bereich
@@ -1688,7 +1688,7 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
 .bdp-fakten dd {
   margin: 2px 0 0;
   font-weight: 700;
-  color: var(--bdp-blau);
+  color: var(--c-ueberschrift);
   overflow-wrap: anywhere;   /* lange E-Mail-Adressen brechen um, statt herauszuragen */
 }
 
@@ -1709,8 +1709,8 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
    (1,45:1). Deshalb übernimmt für Linie und Auszeichnung das dunkle
    Gelb des CD (5,11:1 ✅ AA). ✅ CD: Gelb nie als Text auf Weiß. */
 .bdp-hinweis {
-  --hinweis-flaeche: var(--bdp-blau);
-  --hinweis-strich:  var(--bdp-blau);
+  --hinweis-flaeche: var(--c-link);
+  --hinweis-strich:  var(--c-link);
 
   position: relative;
   margin: var(--sp-8) 0;
@@ -1737,11 +1737,11 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
 
 .bdp-hinweis--gelb {
   --hinweis-flaeche: var(--bdp-gelb);
-  --hinweis-strich:  var(--bdp-gelb-dunkel);
+  --hinweis-strich:  var(--c-hinweis-gelb-strich);
 }
 .bdp-hinweis--rot {
-  --hinweis-flaeche: var(--bdp-rot);
-  --hinweis-strich:  var(--bdp-rot);
+  --hinweis-flaeche: var(--c-rot-akzent);
+  --hinweis-strich:  var(--c-rot-text);
 }
 
 .bdp-hinweis > :first-child { margin-top: 0; }
@@ -1902,7 +1902,7 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
 .bdp-termin__tag   { font-size: 1.75rem; font-weight: 900; }
 .bdp-termin__monat { font-size: var(--fs-winzig); text-transform: uppercase; letter-spacing: .1em; }
 .bdp-termin__jahr  { font-size: var(--fs-winzig); opacity: .8; }
-.bdp-termin__titel { font-size: var(--fs-h5); font-weight: 900; color: var(--bdp-blau); margin: 0 0 var(--sp-1); }
+.bdp-termin__titel { font-size: var(--fs-h5); font-weight: 900; color: var(--c-ueberschrift); margin: 0 0 var(--sp-1); }
 .bdp-termin__meta  { font-size: var(--fs-klein); color: var(--c-text-leise); display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
 
 .bdp-filter { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-8); }
@@ -1911,7 +1911,7 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
   border: 2px solid var(--c-rahmen);
   border-radius: 999px;
   background: transparent;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   font: inherit;
   font-size: var(--fs-klein);
   font-weight: 700;
@@ -1919,11 +1919,11 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
   transition: background var(--zeit-kurz) var(--kurve),
               border-color var(--zeit-kurz) var(--kurve);
 }
-.bdp-filter__knopf:hover { border-color: var(--bdp-blau); }
+.bdp-filter__knopf:hover { border-color: var(--c-link); }
 .bdp-filter__knopf[aria-pressed="true"] {
-  background: var(--bdp-blau);
-  border-color: var(--bdp-blau);
-  color: var(--bdp-weiss);
+  background: var(--c-btn-primaer-bg);
+  border-color: var(--c-btn-primaer-bg);
+  color: var(--c-btn-primaer-text);
 }
 
 /* --- Downloads --- */
@@ -1944,19 +1944,19 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
    nebeneinander — der Abstand muss deshalb an die Zeile. */
 .bdp-downloads li + li { margin-top: var(--sp-3); }
 .bdp-download + .bdp-download { margin-top: var(--sp-3); }
-.bdp-download:hover { border-color: var(--bdp-blau); background: var(--c-bg-gedaempft); }
+.bdp-download:hover { border-color: var(--c-link); background: var(--c-bg-gedaempft); }
 .bdp-download__typ {
   display: grid; place-items: center;
   min-width: 54px; padding: var(--sp-2) var(--sp-3);
   border-radius: 6px;
-  background: var(--bdp-blau);
-  color: var(--bdp-weiss);
+  background: var(--c-btn-primaer-bg);
+  color: var(--c-btn-primaer-text);
   font-size: var(--fs-winzig);
   font-weight: 900;
   letter-spacing: .06em;
 }
 .bdp-download__text { flex: 1 1 auto; min-width: 0; }
-.bdp-download__name { display: block; font-weight: 700; color: var(--bdp-blau); }
+.bdp-download__name { display: block; font-weight: 700; color: var(--c-ueberschrift); }
 .bdp-download__meta { display: block; font-size: var(--fs-winzig); color: var(--c-text-leise); }
 
 /* Die Größe steht rechts und ist bewusst nüchtern: Sie ist eine
@@ -2000,10 +2000,10 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
   border-radius: 8px;
   font-weight: 900;
   text-decoration: none;
-  color: var(--bdp-blau);
+  color: var(--c-link);
   transition: background var(--zeit-kurz) var(--kurve), color var(--zeit-kurz) var(--kurve);
 }
-.bdp-alphabet a:hover { background: var(--bdp-blau); color: var(--bdp-weiss); }
+.bdp-alphabet a:hover { background: var(--c-btn-primaer-bg); color: var(--c-btn-primaer-text); }
 .bdp-alphabet a[aria-disabled="true"] { opacity: .3; pointer-events: none; }
 
 /* Reicht der Platz auch für 30 px nicht mehr, bricht die Leiste um.
@@ -2029,7 +2029,7 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
   -webkit-text-stroke: 2px var(--bdp-blau);  /* Gelb nie unmaskiert auf Weiß ✅ */
 }
 .bdp-glossar__eintrag { padding: var(--sp-4) 0; border-bottom: 1px solid var(--c-rahmen); }
-.bdp-glossar__begriff { font-size: var(--fs-h5); font-weight: 900; color: var(--bdp-blau); margin: 0 0 var(--sp-1); }
+.bdp-glossar__begriff { font-size: var(--fs-h5); font-weight: 900; color: var(--c-ueberschrift); margin: 0 0 var(--sp-1); }
 
 .bdp-suche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-6); }
 .bdp-suche input { flex: 1; }
@@ -2056,9 +2056,9 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
   border-bottom: 1px solid var(--c-rahmen);
 }
 .bdp-artikel img { border-radius: 8px; aspect-ratio: 1; object-fit: cover; width: 130px; }
-.bdp-artikel__name { font-weight: 700; color: var(--bdp-blau); margin: 0 0 var(--sp-1); }
+.bdp-artikel__name { font-weight: 700; color: var(--c-ueberschrift); margin: 0 0 var(--sp-1); }
 .bdp-artikel__text { font-size: var(--fs-klein); color: var(--c-text-leise); margin: 0; }
-.bdp-artikel__preis { font-size: var(--fs-h4); font-weight: 900; color: var(--bdp-blau); white-space: nowrap; }
+.bdp-artikel__preis { font-size: var(--fs-h4); font-weight: 900; color: var(--c-ueberschrift); white-space: nowrap; }
 @media (max-width: 575px) {
   .bdp-artikel { grid-template-columns: 84px 1fr; }
   .bdp-artikel img { width: 84px; }
@@ -2070,7 +2070,7 @@ a.bdp-kachel:hover .bdp-kachel__bild img { transform: scale(1.045); }
    11 Formulare
    ============================================================ */
 
-label, .ccm-form label { display: block; font-weight: 700; color: var(--bdp-blau); margin-bottom: var(--sp-2); }
+label, .ccm-form label { display: block; font-weight: 700; color: var(--c-ueberschrift); margin-bottom: var(--sp-2); }
 
 input[type="text"], input[type="email"], input[type="tel"], input[type="url"],
 input[type="number"], input[type="date"], input[type="search"], input[type="password"],
@@ -2080,15 +2080,15 @@ select, textarea, .ccm-form .form-control {
   font: inherit;
   font-size: 1rem;
   color: var(--c-text);
-  background: var(--bdp-weiss);
+  background: var(--c-bg-flaeche);
   border: 2px solid var(--c-rahmen);
   border-radius: var(--radius);
   transition: border-color var(--zeit-kurz) var(--kurve),
               box-shadow var(--zeit-kurz) var(--kurve);
 }
-input:hover, select:hover, textarea:hover { border-color: #8FA3B8; }
+input:hover, select:hover, textarea:hover { border-color: var(--c-rahmen-hover); }
 input:focus, select:focus, textarea:focus {
-  border-color: var(--bdp-blau);
+  border-color: var(--c-link);
   box-shadow: 0 0 0 4px rgba(14, 66, 120, .14);
   outline: none;
 }
@@ -2096,18 +2096,18 @@ textarea { min-height: 9rem; resize: vertical; }
 
 .bdp-formfeld { margin-bottom: var(--sp-6); }
 .bdp-formfeld__hilfe { font-size: var(--fs-klein); color: var(--c-text-leise); margin-top: var(--sp-2); }
-.bdp-formfeld--pflicht > label::after { content: " *"; color: var(--bdp-rot); }
+.bdp-formfeld--pflicht > label::after { content: " *"; color: var(--c-rot-akzent); }
 
 /* Fehler nie nur über Farbe transportieren ✅ */
 .bdp-fehler {
   display: flex; gap: var(--sp-2);
   margin-top: var(--sp-2);
-  color: var(--bdp-rot-dunkel);
+  color: var(--c-rot-text);
   font-size: var(--fs-klein);
   font-weight: 700;
 }
 .bdp-fehler::before { content: "▲"; }
-input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bdp-rot); }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--c-rot-akzent); }
 
 
 /* ============================================================
@@ -2137,7 +2137,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   padding: var(--sp-6);
   text-align: center;
 }
-.bdp-einbettung__titel { font-weight: 900; color: var(--bdp-blau); font-size: var(--fs-h4); margin: 0; }
+.bdp-einbettung__titel { font-weight: 900; color: var(--c-ueberschrift); font-size: var(--fs-h4); margin: 0; }
 .bdp-einbettung__text { max-width: 52ch; color: var(--c-text-leise); font-size: var(--fs-klein); margin: 0; }
 .bdp-einbettung iframe { display: block; width: 100%; min-height: 420px; border: 0; }
 .bdp-einbettung.ist-geladen { border-style: solid; border-color: transparent; }
@@ -2218,7 +2218,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   font-size: var(--fs-klein);
   font-weight: 700;
 }
-.bdp-einwilligung__stand[data-erteilt="ja"]   { color: var(--bdp-waldgruen); }
+.bdp-einwilligung__stand[data-erteilt="ja"]   { color: var(--c-erfolg-text); }
 .bdp-einwilligung__stand[data-erteilt="nein"] { color: var(--c-text-leise); }
 
 .bdp-einwilligung__erklaerung {
@@ -2231,7 +2231,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .bdp-einwilligung__meldung {
   margin: var(--sp-4) 0 0;
   font-size: var(--fs-klein);
-  color: var(--bdp-waldgruen);
+  color: var(--c-erfolg-text);
 }
 .bdp-einwilligung__meldung:empty { margin: 0; }
 
@@ -2267,7 +2267,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .bdp-fuss { margin-top: clamp(var(--sp-12), 6vw, 5.5rem); }
 
 .bdp-fuss__balken {
-  background: var(--bdp-blau);
+  background: var(--c-fuss-bg);
   color: var(--bdp-weiss);
   padding-block: calc(var(--fuss-diagonale) + var(--sp-6)) var(--sp-6);
   /* Ein Anschnitt, am Rand ✅ Die Oberkante läuft von links oben nach
@@ -2341,8 +2341,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   font-size: var(--fs-klein);
   line-height: 1.55;
 }
-.bdp-adresse strong { display: block; font-weight: 700; color: var(--bdp-blau); }
-.bdp-adresse a { color: var(--bdp-blau); text-decoration: underline; }
+.bdp-adresse strong { display: block; font-weight: 700; color: var(--c-ueberschrift); }
+.bdp-adresse a { color: var(--c-link); text-decoration: underline; }
 
 .auf-dunkel .bdp-adresse { color: var(--bdp-weiss); }
 .auf-dunkel .bdp-adresse strong { color: var(--bdp-gelb); }   /* 7,00:1 ✅ */
@@ -2452,8 +2452,142 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 /* Auf schmalen Schirmen untereinander statt nebeneinander */
 @media (max-width: 700px) {
-  .bdp-fuss__schluss { flex-direction: column; align-items: flex-start; }
+  .bdp-fuss__schluss { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
   .bdp-fuss__hinweis { padding-top: var(--sp-1); }
+}
+
+/* --- Farbschema-Knopf in der Topbar (Sonne / Mond / Gerät) ---------
+   Kompakter Icon-Knopf oben rechts neben dem gelben Anschnitt.
+   Beim Umschalten rotieren die drei Symbole weich ineinander. */
+.bdp-farbknopf {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .32);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .14);
+  color: var(--bdp-weiss);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--zeit-kurz) var(--kurve),
+              border-color var(--zeit-kurz) var(--kurve),
+              color var(--zeit-kurz) var(--kurve);
+}
+.bdp-farbknopf:hover,
+.bdp-farbknopf:focus-visible {
+  background: var(--bdp-gelb);
+  border-color: var(--bdp-gelb);
+  color: var(--bdp-blau-dunkel);
+}
+.bdp-farbknopf__rahmen {
+  position: relative;
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.bdp-farbknopf__ikon {
+  position: absolute;
+  inset: 0;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  opacity: 0;
+  transform: rotate(-110deg) scale(.45);
+  transition: opacity var(--zeit-mittel) var(--kurve),
+              transform 360ms var(--kurve);
+}
+.bdp-farbknopf[data-zustand="auto"] .bdp-farbknopf__ikon[data-farbicon="auto"],
+.bdp-farbknopf[data-zustand="hell"] .bdp-farbknopf__ikon[data-farbicon="hell"],
+.bdp-farbknopf[data-zustand="dunkel"] .bdp-farbknopf__ikon[data-farbicon="dunkel"],
+:root:not([data-farbschema-wahl]) .bdp-farbknopf .bdp-farbknopf__ikon[data-farbicon="auto"] {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bdp-farbknopf__ikon { transition: none; }
+}
+
+/* --- Farbschema-Umschalter in der Fußzeile -------------------------
+   Kompakter 3-Wege-Schalter (Auto / Hell / Dunkel) auf dem dunklen
+   Fußbalken. Gelb als aktiver Zustand (7:1+ auf Kluft/Pfadiblau ✅). */
+.bdp-farbwahl {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  margin-block: var(--sp-2);
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .18);
+}
+.bdp-farbwahl__knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, .92);
+  font: inherit;
+  font-size: var(--fs-winzig);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--zeit-kurz) var(--kurve),
+              color var(--zeit-kurz) var(--kurve);
+}
+.bdp-farbwahl__knopf svg {
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.bdp-farbwahl__knopf:hover {
+  background: rgba(255, 255, 255, .14);
+  color: var(--bdp-weiss);
+}
+.bdp-farbwahl__knopf[aria-pressed="true"] {
+  background: var(--bdp-gelb);
+  color: var(--bdp-blau-dunkel);
+}
+
+/* --- Dunkelmodus-Feinanpassungen ----------------------------------- */
+:root[data-farbschema="dunkel"] .bdp-kopf.ist-gescrollt,
+body.bdp-darkmode .bdp-kopf.ist-gescrollt {
+  box-shadow: 0 2px 18px rgba(0, 0, 0, .48);
+}
+:root[data-farbschema="dunkel"] .bdp-logo__einstellungen,
+body.bdp-darkmode .bdp-logo__einstellungen {
+  background: rgba(255, 210, 8, .12);
+  border-color: rgba(255, 210, 8, .42);
+  color: var(--bdp-gelb);
+}
+:root[data-farbschema="dunkel"] .bdp-logo__einstellungen:hover,
+body.bdp-darkmode .bdp-logo__einstellungen:hover {
+  background: rgba(255, 210, 8, .22);
+  border-color: var(--bdp-gelb);
+}
+:root[data-farbschema="dunkel"] .btn:not(.btn--gelb):not(.btn--rot):not(.btn--hell):not(.btn--linie),
+body.bdp-darkmode .btn:not(.btn--gelb):not(.btn--rot):not(.btn--hell):not(.btn--linie) {
+  border-color: rgba(169, 187, 206, .35);
+}
+:root[data-farbschema="dunkel"] input:focus,
+:root[data-farbschema="dunkel"] select:focus,
+:root[data-farbschema="dunkel"] textarea:focus,
+body.bdp-darkmode input:focus,
+body.bdp-darkmode select:focus,
+body.bdp-darkmode textarea:focus {
+  box-shadow: 0 0 0 3px rgba(255, 210, 8, .28);
+}
+:root[data-farbschema="dunkel"] .bdp-glossar__buchstabe,
+body.bdp-darkmode .bdp-glossar__buchstabe {
+  -webkit-text-stroke: 0;
+}
+:root[data-farbschema="dunkel"] a.bdp-kachel:hover,
+body.bdp-darkmode a.bdp-kachel:hover {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .42), 0 22px 48px rgba(0, 0, 0, .54);
 }
 
 
@@ -2568,8 +2702,22 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 @media print {
   .bdp-redaktionshinweis { display: none !important; }
   .bdp-topbar, .bdp-kopf, .bdp-fuss__balken, .bdp-burger,
-  .bdp-galerie__info, .bdp-hero__punkte, .bdp-hero__pfeil { display: none !important; }
-  body { font-size: 11pt; color: #000; }
+  .bdp-galerie__info, .bdp-hero__punkte, .bdp-hero__pfeil,
+  .bdp-farbwahl,
+  .bdp-farbknopf { display: none !important; }
+  body,
+  body.bdp-darkmode {
+    font-size: 11pt;
+    color: #000 !important;
+    background: #fff !important;
+    --c-bg: #fff;
+    --c-bg-flaeche: #fff;
+    --c-bg-gedaempft: #f4f6f8;
+    --c-text: #000;
+    --c-text-leise: #444;
+    --c-ueberschrift: #000;
+    --c-link: #000;
+  }
   /* Auf Papier gibt es kein Aufklappen: die Bildinformationen der
      Galerie stehen einfach unter dem Bild. */
   .bdp-galerie__stueck figcaption {
