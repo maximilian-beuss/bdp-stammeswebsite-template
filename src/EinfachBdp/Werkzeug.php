@@ -10,6 +10,54 @@ defined('C5_EXECUTE') or die('Access Denied.');
 class Werkzeug
 {
     /**
+     * Katalog der CD-Ikons (Kürzel → Name), gruppiert nach Themen.
+     * Liegt zentral hier statt in einem Block-Controller, damit alle
+     * Blöcke per Autoloading darauf zugreifen können.
+     */
+    const IKONS = [
+        'unterwegs' => [
+            'kompass' => 'Kompass',
+            'karte' => 'Karte',
+            'rucksack' => 'Rucksack',
+            'angekommen' => 'Angekommen',
+            'pfeile' => 'Pfeile',
+        ],
+        'lager' => [
+            'kohte' => 'Kohte',
+            'feuer' => 'Feuer',
+            'feuerkreis' => 'Feuerkreis',
+            'kessel' => 'Kessel',
+            'lampe' => 'Lampe',
+            'flasche' => 'Flasche',
+            'koschi' => 'Kochgeschirr',
+        ],
+        'stamm' => [
+            'halstuch' => 'Halstuch',
+            'girlande' => 'Girlande',
+            'affe' => 'Affe (Rucksackrolle)',
+            'blatt' => 'Blatt',
+            'wald' => 'Wald',
+        ],
+        'zeichen' => [
+            'ausrufezeichen' => 'Ausrufezeichen',
+            'instagram' => 'Instagram',
+        ],
+    ];
+
+    /** Alle Ikonkürzel in einer flachen Liste. */
+    public static function ikonListe(): array
+    {
+        $alle = [];
+        foreach (self::IKONS as $gruppe) {
+            foreach ($gruppe as $kuerzel => $name) {
+                $alle[$kuerzel] = $name;
+            }
+        }
+
+        return $alle;
+    }
+
+    /**
      * Liest eine als JSON abgelegte Liste aus einem Blockfeld.
      *
      * Gibt immer ein Array zurück, auch wenn das Feld leer, kaputt oder

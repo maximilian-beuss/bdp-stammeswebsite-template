@@ -7,7 +7,6 @@ defined('C5_EXECUTE') or die('Access Denied.');
 use Concrete\Core\Block\BlockController;
 use Concrete\Core\Page\Page;
 use Concrete\Core\Page\PageList;
-use Concrete\Package\EinfachBdp\Block\BdPAbschnitt\Controller as AbschnittController;
 use EinfachBdP\Platzhalter;
 use EinfachBdP\Werkzeug;
 
@@ -53,13 +52,13 @@ class Controller extends BlockController
         $this->set('zeigeText', 1);
         $this->set('knopfText', 'Mehr erfahren');
         $this->set('kachelListe', []);
-        $this->set('ikonGruppen', AbschnittController::IKONS);
+        $this->set('ikonGruppen', Werkzeug::IKONS);
     }
 
     public function edit()
     {
         $this->set('kachelListe', Werkzeug::liste($this->kacheln));
-        $this->set('ikonGruppen', AbschnittController::IKONS);
+        $this->set('ikonGruppen', Werkzeug::IKONS);
         $this->set('strich', $this->strich === null ? 1 : (int) $this->strich);
         $this->set('rahmen', (int) ($this->rahmen ?? 0));
     }
@@ -86,7 +85,7 @@ class Controller extends BlockController
         $this->set('einleitungText', trim((string) ($this->einleitung ?? '')));
         $this->set('flaeche', (string) ($this->flaeche ?? 'weiss'));
         $this->set('rahmen', (int) ($this->rahmen ?? 0));
-        $this->set('ikonUrl', isset(AbschnittController::ikonListe()[$ikon])
+        $this->set('ikonUrl', isset(Werkzeug::ikonListe()[$ikon])
             ? $themePfad . '/images/ikons/blau/' . $ikon . '.svg'
             : '');
         $this->set('kachelListe', $liste);
@@ -179,7 +178,7 @@ class Controller extends BlockController
             'einleitung' => trim((string) ($daten['einleitung'] ?? '')),
             'flaeche' => in_array($daten['flaeche'] ?? '', ['weiss', 'gedaempft', 'sand', 'gelb', 'blau'], true)
                 ? $daten['flaeche'] : 'weiss',
-            'ikon' => isset(AbschnittController::ikonListe()[$daten['ikon'] ?? '']) ? $daten['ikon'] : '',
+            'ikon' => isset(Werkzeug::ikonListe()[$daten['ikon'] ?? '']) ? $daten['ikon'] : '',
             'rahmen' => empty($daten['rahmen']) ? 0 : 1,
             'quelle' => $quelle,
             'kacheln' => Werkzeug::listeSpeichern($daten['kacheln'] ?? [], ['titel']),

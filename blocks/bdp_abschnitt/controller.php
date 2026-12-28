@@ -27,35 +27,7 @@ class Controller extends BlockController
     protected $btCacheBlockOutput = false;
     protected $btDefaultSet = 'einfach_bdp';
 
-    const IKONS = [
-        'unterwegs' => [
-            'kompass' => 'Kompass',
-            'karte' => 'Karte',
-            'rucksack' => 'Rucksack',
-            'angekommen' => 'Angekommen',
-            'pfeile' => 'Pfeile',
-        ],
-        'lager' => [
-            'kohte' => 'Kohte',
-            'feuer' => 'Feuer',
-            'feuerkreis' => 'Feuerkreis',
-            'kessel' => 'Kessel',
-            'lampe' => 'Lampe',
-            'flasche' => 'Flasche',
-            'koschi' => 'Kochgeschirr',
-        ],
-        'stamm' => [
-            'halstuch' => 'Halstuch',
-            'girlande' => 'Girlande',
-            'affe' => 'Affe (Rucksackrolle)',
-            'blatt' => 'Blatt',
-            'wald' => 'Wald',
-        ],
-        'zeichen' => [
-            'ausrufezeichen' => 'Ausrufezeichen',
-            'instagram' => 'Instagram',
-        ],
-    ];
+    const IKONS = Werkzeug::IKONS;
 
     const KNOPF_STILE = [
         'btn' => 'Blau (Standard)',
@@ -67,14 +39,7 @@ class Controller extends BlockController
     /** Alle Ikonkürzel in einer flachen Liste. */
     public static function ikonListe()
     {
-        $alle = [];
-        foreach (self::IKONS as $gruppe) {
-            foreach ($gruppe as $kuerzel => $name) {
-                $alle[$kuerzel] = $name;
-            }
-        }
-
-        return $alle;
+        return Werkzeug::ikonListe();
     }
 
     public function getBlockTypeName()
