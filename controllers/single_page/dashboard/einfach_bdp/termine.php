@@ -21,7 +21,28 @@ class Termine extends DashboardPageController
 {
     public function view()
     {
-        $this->set('termine', Speicher::alle());
+        $termine = Speicher::alle();
+        // Standardmäßig neuesten Termin zuerst anzeigen.
+        usort($termine, static function (array $a, array $b) {
+            $cmp = strcmp((string) $b['beginn'], (string) $a['beginn']);
+            if ($cmp !== 0) {
+                return $cmp;
+            }
+
+            return strcasecmp((string) $a['titel'], (string) $b['titel']);
+        });
+
+        $jahre = [];
+        foreach ($termine as $t) {
+            $j = substr((string) $t['beginn'], 0, 4);
+            if (preg_match('/^\d{4}$/', $j)) {
+                $jahre[(int) $j] = (int) $j;
+            }
+        }
+        krsort($jahre);
+
+        $this->set('termine', $termine);
+        $this->set('jahre', array_values($jahre));
         $this->set('stufen', Kategorien::katalog());
         $this->set('frei', Speicher::freieTage(date('Y-01-01', strtotime('-1 year')), date('Y-12-31', strtotime('+3 years'))));
         $this->set('bearbeiten', null);

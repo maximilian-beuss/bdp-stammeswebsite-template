@@ -237,12 +237,74 @@ $kurz = function ($datetime) use ($monate) {
 
         <?php /* ---------- Liste ---------- */ ?>
         <div class="col-lg-7">
-            <h4><?= t('Termine') ?> <span class="badge bg-secondary"><?= count($termine) ?></span></h4>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <h4 class="mb-0">
+                    <?= t('Termine') ?>
+                    <span class="badge bg-secondary" data-termin-zaehler><?= count($termine) ?></span>
+                </h4>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-termin-reset hidden>
+                    <?= t('Filter zurücksetzen') ?>
+                </button>
+            </div>
 
             <?php if (count($termine) === 0) { ?>
                 <p class="text-muted"><?= t('Noch keine Termine.') ?></p>
             <?php } else { ?>
-                <table class="table table-striped table-sm align-middle">
+                <div class="card card-body p-2 mb-3" data-termin-werkzeuge>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-sm-6 col-md-4">
+                            <label class="form-label small mb-1" for="terminSuche"><?= t('Suche') ?></label>
+                            <input type="search" class="form-control form-control-sm" id="terminSuche"
+                                   placeholder="<?= t('Titel, Ort …') ?>" data-filter-suche>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <label class="form-label small mb-1" for="terminKategorie"><?= t('Kategorie') ?></label>
+                            <select class="form-select form-select-sm" id="terminKategorie" data-filter-kategorie>
+                                <option value=""><?= t('Alle Kategorien') ?></option>
+                                <?php foreach ($stufen as $handle => $s) { ?>
+                                    <option value="<?= h($handle) ?>"><?= h($s['name']) ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-md-4">
+                            <label class="form-label small mb-1" for="terminJahr"><?= t('Jahr') ?></label>
+                            <select class="form-select form-select-sm" id="terminJahr" data-filter-jahr>
+                                <option value=""><?= t('Alle Jahre') ?></option>
+                                <?php foreach (($jahre ?? []) as $j) { ?>
+                                    <option value="<?= (int) $j ?>"><?= (int) $j ?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-md-4">
+                            <label class="form-label small mb-1" for="terminZeitraum"><?= t('Zeitraum') ?></label>
+                            <select class="form-select form-select-sm" id="terminZeitraum" data-filter-zeitraum>
+                                <option value=""><?= t('Alle') ?></option>
+                                <option value="kommend"><?= t('Kommende (ab heute)') ?></option>
+                                <option value="vergangen"><?= t('Vergangene') ?></option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-md-4">
+                            <label class="form-label small mb-1" for="terminStatus"><?= t('Status') ?></label>
+                            <select class="form-select form-select-sm" id="terminStatus" data-filter-status>
+                                <option value=""><?= t('Alle') ?></option>
+                                <option value="live"><?= t('Veröffentlicht') ?></option>
+                                <option value="entwurf"><?= t('Nur Entwürfe') ?></option>
+                            </select>
+                        </div>
+                        <div class="col-sm-12 col-md-4">
+                            <label class="form-label small mb-1" for="terminSort"><?= t('Sortierung') ?></label>
+                            <select class="form-select form-select-sm" id="terminSort" data-sort>
+                                <option value="datum_desc" selected><?= t('Neueste zuerst') ?></option>
+                                <option value="datum_asc"><?= t('Älteste zuerst') ?></option>
+                                <option value="titel_asc"><?= t('Titel: A–Z') ?></option>
+                                <option value="titel_desc"><?= t('Titel: Z–A') ?></option>
+                                <option value="kategorie_asc"><?= t('Kategorie: A–Z') ?></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="table table-striped table-sm align-middle" data-termin-tabelle>
                     <thead>
                     <tr>
                         <th><?= t('Wann') ?></th>
@@ -251,12 +313,25 @@ $kurz = function ($datetime) use ($monate) {
                         <th></th>
                     </tr>
                     </thead>
-                    <tbody>
-                    <?php foreach ($termine as $t) {
+                    <tbody data-termin-liste>
+                    <?php
+                    $heute = date('Y-m-d');
+                    foreach ($termine as $t) {
                         $s = \EinfachBdP\Kalender\Kategorien::eine($t['stufe']);
-                        $mehrtaegig = substr($t['beginn'], 0, 10) !== substr($t['ende'], 0, 10);
+                        $beginnTag = substr($t['beginn'], 0, 10);
+                        $endeTag = substr($t['ende'], 0, 10);
+                        $mehrtaegig = $beginnTag !== $endeTag;
+                        $sucheText = mb_strtolower(trim($t['titel'] . ' ' . ($t['ort'] ?? '') . ' ' . ($t['beschreibung'] ?? '')));
                         ?>
-                        <tr>
+                        <tr data-termin-zeile
+                            data-beginn="<?= h($t['beginn']) ?>"
+                            data-ende="<?= h($endeTag) ?>"
+                            data-jahr="<?= h(substr($beginnTag, 0, 4)) ?>"
+                            data-titel="<?= h(mb_strtolower($t['titel'])) ?>"
+                            data-kategorie="<?= h($t['stufe']) ?>"
+                            data-kategorie-name="<?= h(mb_strtolower($s['name'])) ?>"
+                            data-entwurf="<?= !empty($t['entwurf']) ? '1' : '0' ?>"
+                            data-suche="<?= h($sucheText) ?>">
                             <td style="white-space:nowrap">
                                 <?= h($kurz($t['beginn'])) ?>
                                 <?php if ($mehrtaegig) { ?>
@@ -290,6 +365,9 @@ $kurz = function ($datetime) use ($monate) {
                     <?php } ?>
                     </tbody>
                 </table>
+                <p class="text-muted small" data-termin-leer hidden>
+                    <?= t('Keine Termine entsprechen den gewählten Filtern.') ?>
+                </p>
             <?php } ?>
 
             <h5 class="mt-4"><?= t('Ferien und Feiertage') ?> <span class="badge bg-secondary"><?= count($frei) ?></span></h5>
@@ -319,5 +397,93 @@ $kurz = function ($datetime) use ($monate) {
         schalter.addEventListener('change', function () {
             felder.forEach(function (f) { f.hidden = schalter.checked; });
         });
+    })();
+
+    // Filtern und Sortieren der Terminliste im Dashboard.
+    (function () {
+        var liste = document.querySelector('[data-termin-liste]');
+        if (!liste) { return; }
+
+        var zeilen = Array.prototype.slice.call(liste.querySelectorAll('[data-termin-zeile]'));
+        var suche = document.querySelector('[data-filter-suche]');
+        var kategorie = document.querySelector('[data-filter-kategorie]');
+        var jahr = document.querySelector('[data-filter-jahr]');
+        var zeitraum = document.querySelector('[data-filter-zeitraum]');
+        var status = document.querySelector('[data-filter-status]');
+        var sort = document.querySelector('[data-sort]');
+        var zaehler = document.querySelector('[data-termin-zaehler]');
+        var leer = document.querySelector('[data-termin-leer]');
+        var reset = document.querySelector('[data-termin-reset]');
+        var heute = <?= json_encode($heute ?? date('Y-m-d')) ?>;
+
+        function anwenden() {
+            var q = suche ? suche.value.trim().toLowerCase() : '';
+            var kat = kategorie ? kategorie.value : '';
+            var j = jahr ? jahr.value : '';
+            var z = zeitraum ? zeitraum.value : '';
+            var st = status ? status.value : '';
+            var s = sort ? sort.value : 'datum_desc';
+
+            var sortiert = zeilen.slice().sort(function (a, b) {
+                if (s === 'datum_asc') {
+                    return a.dataset.beginn.localeCompare(b.dataset.beginn)
+                        || a.dataset.titel.localeCompare(b.dataset.titel, 'de');
+                }
+                if (s === 'titel_asc') {
+                    return a.dataset.titel.localeCompare(b.dataset.titel, 'de');
+                }
+                if (s === 'titel_desc') {
+                    return b.dataset.titel.localeCompare(a.dataset.titel, 'de');
+                }
+                if (s === 'kategorie_asc') {
+                    return a.dataset.kategorieName.localeCompare(b.dataset.kategorieName, 'de')
+                        || b.dataset.beginn.localeCompare(a.dataset.beginn);
+                }
+                return b.dataset.beginn.localeCompare(a.dataset.beginn)
+                    || a.dataset.titel.localeCompare(b.dataset.titel, 'de');
+            });
+
+            var sichtbar = 0;
+            sortiert.forEach(function (tr) {
+                var passt = true;
+                if (q && tr.dataset.suche.indexOf(q) === -1) { passt = false; }
+                if (passt && kat && tr.dataset.kategorie !== kat) { passt = false; }
+                if (passt && j && tr.dataset.jahr !== j) { passt = false; }
+                if (passt && z === 'kommend' && tr.dataset.ende < heute) { passt = false; }
+                if (passt && z === 'vergangen' && tr.dataset.ende >= heute) { passt = false; }
+                if (passt && st === 'live' && tr.dataset.entwurf === '1') { passt = false; }
+                if (passt && st === 'entwurf' && tr.dataset.entwurf !== '1') { passt = false; }
+
+                tr.hidden = !passt;
+                if (passt) { sichtbar++; }
+                liste.appendChild(tr);
+            });
+
+            var aktiv = Boolean(q || kat || j || z || st || s !== 'datum_desc');
+            if (zaehler) {
+                zaehler.textContent = aktiv && sichtbar !== zeilen.length
+                    ? sichtbar + ' / ' + zeilen.length
+                    : String(sichtbar);
+            }
+            if (leer) { leer.hidden = sichtbar > 0; }
+            if (reset) { reset.hidden = !aktiv; }
+        }
+
+        [suche, kategorie, jahr, zeitraum, status, sort].forEach(function (el) {
+            if (!el) { return; }
+            el.addEventListener(el === suche ? 'input' : 'change', anwenden);
+        });
+
+        if (reset) {
+            reset.addEventListener('click', function () {
+                if (suche) { suche.value = ''; }
+                if (kategorie) { kategorie.value = ''; }
+                if (jahr) { jahr.value = ''; }
+                if (zeitraum) { zeitraum.value = ''; }
+                if (status) { status.value = ''; }
+                if (sort) { sort.value = 'datum_desc'; }
+                anwenden();
+            });
+        }
     })();
 </script>

@@ -182,8 +182,8 @@
       var url = wurzel.getAttribute('data-kal-daten');
       if (!url) { return Promise.reject(new Error('keine Adresse')); }
 
-      var von = (heute.getFullYear() - 1) + '-01-01';
-      var bis = (heute.getFullYear() + 1) + '-12-31';
+      var von = (heute.getFullYear() - 10) + '-01-01';
+      var bis = (heute.getFullYear() + 5) + '-12-31';
 
       return fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'von=' + von + '&bis=' + bis, {
         headers: { 'Accept': 'application/json' },

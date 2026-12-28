@@ -182,7 +182,7 @@ $presets = [
             </form>
 
             <?php if (count($kategorien) > 1) { ?>
-                <details class="border rounded p-3 bg-light">
+                <details class="border rounded p-3">
                     <summary class="fw-bold small"><?= t('Kategorie löschen & Termine neu zuordnen') ?></summary>
                     <form method="post" class="row g-2 align-items-end mt-2"
                           action="<?= (string) Url::to('/dashboard/einfach_bdp/kategorien', 'kategorie_loeschen') ?>"

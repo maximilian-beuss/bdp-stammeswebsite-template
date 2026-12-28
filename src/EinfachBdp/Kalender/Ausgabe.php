@@ -364,8 +364,8 @@ class Ausgabe
         $von = $this->datumOderNull($anfrage->query->get('von')) ?: date('Y-01-01');
         $bis = $this->datumOderNull($anfrage->query->get('bis')) ?: date('Y-12-31');
 
-        if (strtotime($bis) - strtotime($von) > 3 * 366 * 86400) {
-            $bis = date('Y-m-d', strtotime($von . ' +3 years'));
+        if (strtotime($bis) - strtotime($von) > 25 * 366 * 86400) {
+            $bis = date('Y-m-d', strtotime($von . ' +25 years'));
         }
 
         $termine = [];

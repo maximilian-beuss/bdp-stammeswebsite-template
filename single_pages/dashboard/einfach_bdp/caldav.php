@@ -35,7 +35,7 @@ $zAktiv = is_array($bearbeiten) ? !empty($bearbeiten['aktiv']) : true;
             <h5 class="alert-heading"><?= t('Einmaliges App-Passwort für „%s“', h($neuesPasswort['benutzer'])) ?></h5>
             <p class="mb-2"><?= t('Dieses Passwort wird nur ein einziges Mal angezeigt und in der Datenbank ausschließlich als Hash gespeichert.') ?></p>
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <code class="fs-5 bg-white px-3 py-1 border rounded"><?= h($neuesPasswort['passwort']) ?></code>
+                <code class="fs-5 px-3 py-1 border rounded"><?= h($neuesPasswort['passwort']) ?></code>
                 <button type="button" class="btn btn-sm btn-outline-dark" data-copy="<?= h($neuesPasswort['passwort']) ?>"><?= t('Passwort kopieren') ?></button>
             </div>
         </div>
